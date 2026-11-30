@@ -1,13 +1,13 @@
 import { defineMiddleware } from 'astro:middleware';
 import { SESSION_COOKIE, getAuthConfig, readSessionToken } from './lib/auth/session';
-import { isApiPath, isPrivatePath, isProtectedPath } from './lib/auth/guard';
+import { isApiPath, isPrivatePath, isProtectedPath, isProtectedRoute } from './lib/auth/guard';
 
 const PUBLIC_CACHE = 'public, s-maxage=60, stale-while-revalidate=600';
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname, searchParams } = context.url;
   const isFormAction = context.request.method === 'POST' && searchParams.has('_action');
-  const protectedRequest = isFormAction || isProtectedPath(pathname);
+  const protectedRequest = isFormAction || isProtectedPath(pathname) || isProtectedRoute(context.routePattern);
   let adminEmail: string | null = null;
 
   if (import.meta.env.DEV && process.env.DEV_ADMIN_BYPASS === '1') {
@@ -23,7 +23,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.adminEmail = adminEmail;
 
   if (!adminEmail && protectedRequest) {
-    if (isFormAction || isApiPath(pathname)) {
+    if (isFormAction || isApiPath(pathname) || /^\/(api|_actions)(\/|$)/i.test(context.routePattern ?? '')) {
       return new Response(JSON.stringify({ error: 'No autorizado' }), {
         status: 401,
         headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },

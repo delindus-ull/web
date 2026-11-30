@@ -18,6 +18,13 @@ export function isProtectedPath(pathname: string): boolean {
   return p === null || under(p, '/admin') || under(p, '/api/admin') || under(p, '/_actions');
 }
 
+export function isProtectedRoute(routePattern: string | undefined): boolean {
+  if (!routePattern) return false;
+  const r = routePattern.toLowerCase();
+  if (r === '/admin/login') return false;
+  return under(r, '/admin') || under(r, '/api/admin') || under(r, '/_actions');
+}
+
 export function isPrivatePath(pathname: string): boolean {
   const p = decoded(pathname);
   return p === null || under(p, '/admin') || under(p, '/api') || under(p, '/_actions');
