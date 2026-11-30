@@ -7,14 +7,32 @@ import * as schema from './schema';
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 let db: Db | undefined;
+let pglitePath: string | undefined;
 
 export function getDb(): Db {
   if (db) return db;
   const url = process.env.DATABASE_URL ?? import.meta.env?.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL no está definida');
-  // pglite and neon-http drivers do not structurally match PgDatabase's HKT generic
-  db = url.startsWith('pglite:')
-    ? (drizzlePglite(url.slice('pglite:'.length), { schema }) as unknown as Db)
-    : (drizzleNeon(neon(url), { schema }) as unknown as Db);
+  if (url.startsWith('pglite:')) {
+    pglitePath = url.slice('pglite:'.length);
+    // pglite and neon-http drivers do not structurally match PgDatabase's HKT generic
+    db = drizzlePglite(pglitePath, { schema }) as unknown as Db;
+  } else {
+    db = drizzleNeon(neon(url), { schema }) as unknown as Db;
+  }
   return db;
+}
+
+export async function migrateDb(): Promise<void> {
+  const database = getDb() as never;
+  const migrationsFolder = 'drizzle';
+  if (pglitePath !== undefined) {
+    const { mkdirSync } = await import('node:fs');
+    mkdirSync(pglitePath, { recursive: true });
+    const { migrate } = await import('drizzle-orm/pglite/migrator');
+    await migrate(database, { migrationsFolder });
+  } else {
+    const { migrate } = await import('drizzle-orm/neon-http/migrator');
+    await migrate(database, { migrationsFolder });
+  }
 }
