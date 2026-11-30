@@ -14,9 +14,10 @@ export function getDb(): Db {
   const url = process.env.DATABASE_URL ?? import.meta.env?.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL no está definida');
   if (url.startsWith('pglite:')) {
-    pglitePath = url.slice('pglite:'.length);
+    const path = url.slice('pglite:'.length);
+    pglitePath = path;
     // pglite and neon-http drivers do not structurally match PgDatabase's HKT generic
-    db = drizzlePglite(pglitePath, { schema }) as unknown as Db;
+    db = drizzlePglite(path, { schema }) as unknown as Db;
   } else {
     db = drizzleNeon(neon(url), { schema }) as unknown as Db;
   }
