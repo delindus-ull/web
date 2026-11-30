@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../../src/db/client';
-import { listGrados } from '../../src/db/repo/grados';
+import { listGrados, saveGrado } from '../../src/db/repo/grados';
 import { getSection, saveSection } from '../../src/db/repo/sections';
 import { runSeed } from '../../src/db/seed';
+import { sections } from '../../src/db/schema';
+import { eq } from 'drizzle-orm';
 import { sectionSchemas, type SectionKey } from '../../src/lib/schemas';
 import { createTestDb } from '../helpers/db';
 
@@ -27,5 +29,18 @@ describe('runSeed', () => {
     await runSeed(db);
     expect((await getSection(db, 'pie'))!.cif).toBe('X00000000');
     expect(await listGrados(db)).toHaveLength(2);
+  });
+
+  it('keeps edited grados and re-inserts only a deleted section', async () => {
+    await runSeed(db);
+    const [gim] = await listGrados(db);
+    await saveGrado(db, { ...gim, descripcion: 'Editada' }, gim.id);
+    const equipo = [{ nombre: 'A', cargo: 'B' }];
+    await saveSection(db, 'equipo', equipo);
+    await db.delete(sections).where(eq(sections.key, 'pie'));
+    await runSeed(db);
+    expect((await listGrados(db))[0].descripcion).toBe('Editada');
+    expect(await getSection(db, 'equipo')).toEqual(equipo);
+    expect(await getSection(db, 'pie')).not.toBeNull();
   });
 });
