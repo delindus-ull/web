@@ -1,39 +1,33 @@
 import { ActionError } from 'astro:actions';
 
-export function normalizePath(pathname: string): string {
-  let p = pathname;
+const LOGIN = /^\/admin\/login\/?$/i;
+
+function decoded(pathname: string): string | null {
   try {
-    p = decodeURIComponent(p);
+    return decodeURIComponent(pathname).toLowerCase().replace(/[\\/]+/g, '/');
   } catch {
-    return '/\0malformed';
+    return null;
   }
-  const out: string[] = [];
-  for (const seg of p.replace(/\\/g, '/').toLowerCase().split('/')) {
-    if (seg === '' || seg === '.') continue;
-    if (seg === '..') out.pop();
-    else out.push(seg);
-  }
-  return '/' + out.join('/');
 }
 
 const under = (p: string, base: string) => p === base || p.startsWith(base + '/');
 
 export function isProtectedPath(pathname: string): boolean {
-  const p = normalizePath(pathname);
-  if (p === '/admin/login') return false;
-  return under(p, '/admin') || under(p, '/api/admin') || under(p, '/_actions') || p.includes('\0');
+  if (LOGIN.test(pathname)) return false;
+  const p = decoded(pathname);
+  return p === null || under(p, '/admin') || under(p, '/api/admin') || under(p, '/_actions');
 }
 
 export function isPrivatePath(pathname: string): boolean {
-  const p = normalizePath(pathname);
-  return under(p, '/admin') || under(p, '/api') || under(p, '/_actions');
+  const p = decoded(pathname);
+  return p === null || under(p, '/admin') || under(p, '/api') || under(p, '/_actions');
+}
+
+export function isApiPath(pathname: string): boolean {
+  const p = decoded(pathname);
+  return p !== null && (under(p, '/api') || under(p, '/_actions'));
 }
 
 export function requireAdmin(locals: App.Locals): void {
   if (!locals.adminEmail) throw new ActionError({ code: 'UNAUTHORIZED' });
-}
-
-export function isApiPath(pathname: string): boolean {
-  const p = normalizePath(pathname);
-  return under(p, '/api') || under(p, '/_actions');
 }

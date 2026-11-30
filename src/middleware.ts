@@ -5,26 +5,33 @@ import { isApiPath, isPrivatePath, isProtectedPath } from './lib/auth/guard';
 const PUBLIC_CACHE = 'public, s-maxage=60, stale-while-revalidate=600';
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const { pathname } = context.url;
-  const config = getAuthConfig();
+  const { pathname, searchParams } = context.url;
+  const isFormAction = context.request.method === 'POST' && searchParams.has('_action');
+  const protectedRequest = isFormAction || isProtectedPath(pathname);
   let adminEmail: string | null = null;
 
   if (import.meta.env.DEV && process.env.DEV_ADMIN_BYPASS === '1') {
     adminEmail = process.env.ADMIN_EMAIL ?? null;
-  } else if (config) {
-    const session = await readSessionToken(context.cookies.get(SESSION_COOKIE)?.value, config.secret);
-    if (session?.email.toLowerCase() === config.adminEmail.toLowerCase()) adminEmail = config.adminEmail;
+  } else {
+    const token = context.cookies.get(SESSION_COOKIE)?.value;
+    const config = token || protectedRequest ? getAuthConfig() : null;
+    if (config) {
+      const session = await readSessionToken(token, config.secret);
+      if (session?.email.toLowerCase() === config.adminEmail.toLowerCase()) adminEmail = config.adminEmail;
+    }
   }
   context.locals.adminEmail = adminEmail;
 
-  if (!adminEmail && isProtectedPath(pathname)) {
-    if (isApiPath(pathname)) {
+  if (!adminEmail && protectedRequest) {
+    if (isFormAction || isApiPath(pathname)) {
       return new Response(JSON.stringify({ error: 'No autorizado' }), {
         status: 401,
         headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
       });
     }
-    return context.redirect('/admin/login');
+    const res = context.redirect('/admin/login');
+    res.headers.set('Cache-Control', 'no-store');
+    return res;
   }
 
   const response = await next();

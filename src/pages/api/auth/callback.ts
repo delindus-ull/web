@@ -8,14 +8,14 @@ export const prerender = false;
 const DENIED = '/admin/login?error=cuenta';
 
 export const GET: APIRoute = async ({ url, cookies, redirect }) => {
-  const config = getAuthConfig();
-  const google = config && getGoogle();
-  if (!config || !google) return new Response('Configuración de acceso incompleta', { status: 500 });
-
   const state = cookies.get(OAUTH_STATE_COOKIE)?.value;
   const verifier = cookies.get(OAUTH_VERIFIER_COOKIE)?.value;
   cookies.delete(OAUTH_STATE_COOKIE, { path: '/api/auth' });
   cookies.delete(OAUTH_VERIFIER_COOKIE, { path: '/api/auth' });
+
+  const config = getAuthConfig();
+  const google = config && getGoogle();
+  if (!config || !google) return new Response('Configuración de acceso incompleta', { status: 500 });
 
   const code = url.searchParams.get('code');
   if (!code || !state || !verifier || url.searchParams.get('state') !== state) return redirect(DENIED);
