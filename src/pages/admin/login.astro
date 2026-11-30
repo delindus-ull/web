@@ -1,0 +1,20 @@
+---
+export const prerender = false;
+const denied = Astro.url.searchParams.get('error') === 'cuenta';
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Acceso · DELINDUS</title>
+  </head>
+  <body>
+    <main>
+      <h1>Acceso al panel</h1>
+      {denied && <p role="alert">Solo la cuenta de la delegación puede acceder</p>}
+      <p><a href="/api/auth/google">Entrar con Google</a></p>
+    </main>
+  </body>
+</html>
