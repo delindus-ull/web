@@ -114,7 +114,7 @@ export function Campo({ label, value, onValue, error, ayuda, area, ...rest }: Ca
           {ayuda}
         </p>
       )}
-      {area ? <textarea rows={5} {...comunes} /> : <input type="text" {...rest} {...comunes} />}
+      {area ? <textarea rows={5} {...rest} {...comunes} /> : <input type="text" {...rest} {...comunes} />}
       {error && (
         <p class="error" id={`${id}-e`}>
           {error}
