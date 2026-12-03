@@ -1,8 +1,14 @@
 ---
+import { getDb } from '../db/client';
+import { listGrados, type Grado } from '../db/repo/grados';
+
+let grados: Grado[] = [];
+try {
+  grados = await listGrados(getDb());
+} catch {}
 const enlaces = [
   { href: '/', texto: 'Inicio' },
-  { href: '/gieia', texto: 'GIEIA' },
-  { href: '/gim', texto: 'GIM' },
+  ...grados.map((g) => ({ href: `/${g.slug}`, texto: g.siglas })),
   { href: '/actividades', texto: 'Actividades' },
   { href: '/documentos', texto: 'Documentos' },
   { href: '/nosotros', texto: 'Nosotros' },

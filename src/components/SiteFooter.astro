@@ -1,8 +1,12 @@
 ---
 import { getDb } from '../db/client';
 import { getSection } from '../db/repo/sections';
+import type { SectionData } from '../lib/schemas';
 
-const pie = await getSection(getDb(), 'pie');
+let pie: SectionData<'pie'> | null = null;
+try {
+  pie = await getSection(getDb(), 'pie');
+} catch {}
 ---
 
 <footer class="on-negro">
