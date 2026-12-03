@@ -20,6 +20,7 @@
     "@astrojs/vercel": "^11.0.22",
     "@electric-sql/pglite": "^0.6.1",
     "@neondatabase/serverless": "^1.2.2",
+    "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.9.0",
     "arctic": "^3.7.0",
     "astro": "^7.4.13",
