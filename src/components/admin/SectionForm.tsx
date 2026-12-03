@@ -1,7 +1,8 @@
 import { actions } from 'astro:actions';
 import { useState } from 'preact/hooks';
-import { sectionSchemas, type SectionKey } from '../../lib/schemas';
+import { sectionSchemas, type SectionData, type SectionKey } from '../../lib/schemas';
 import { Enlaces, Formulario, URL_PROPS, campos, useEnvio, type Errores } from './form';
+import FotoMiembro from './FotoMiembro';
 import ListEditor from './ListEditor';
 
 const vacio: Record<SectionKey, unknown> = {
@@ -74,13 +75,14 @@ function Campos({ k, data, set, errores }: { k: SectionKey; data: any; set: (d: 
           nombre="Persona"
           items={data}
           onChange={set}
-          empty={() => ({ nombre: '', cargo: '' })}
+          empty={(): SectionData<'equipo'>[number] => ({ nombre: '', cargo: '' })}
           render={(item, onChange, i) => {
             const c = campos(item, onChange, errores, `${i}.`);
             return (
               <>
                 {c('nombre', 'Nombre')}
                 {c('cargo', 'Cargo')}
+                <FotoMiembro url={item.fotoUrl} nombre={item.nombre} onChange={(fotoUrl) => onChange({ ...item, fotoUrl })} />
               </>
             );
           }}

@@ -1,3 +1,4 @@
+import { del } from '@vercel/blob';
 import { ActionError } from 'astro:actions';
 import { z } from 'zod';
 import { getDb, type Db } from '../db/client';
@@ -6,20 +7,30 @@ import * as sections from '../db/repo/sections';
 import { requireAdmin } from '../lib/auth/guard';
 import { gradoInputSchema, sectionSchemas, type SectionKey } from '../lib/schemas';
 
-type Ctx = { locals: App.Locals };
+export type Ctx = { locals: App.Locals };
 
 // Astro only serializes `issues` for ActionInputError, which it does not export; this matches its wire shape.
-function invalid(issues: z.core.$ZodIssue[] | { path: PropertyKey[]; message: string; code: 'custom' }[]) {
+export function invalid(issues: z.core.$ZodIssue[] | { path: PropertyKey[]; message: string; code: 'custom' }[]) {
   return Object.assign(new ActionError({ code: 'BAD_REQUEST', message: 'Datos no válidos' }), {
     type: 'AstroActionInputError',
     issues,
   });
 }
 
-function parse<T extends z.ZodType>(schema: T, input: unknown): z.infer<T> {
+export function parse<T extends z.ZodType>(schema: T, input: unknown): z.infer<T> {
   const r = schema.safeParse(input);
   if (!r.success) throw invalid(r.error.issues);
   return r.data;
+}
+
+export async function borrarBlobs(urls: string[]): Promise<void> {
+  if (urls.length === 0) return;
+  // an orphan blob never breaks the site, so a failed delete must not block the operation
+  try {
+    await del(urls);
+  } catch (e) {
+    console.error('No se han podido borrar los blobs', urls, e);
+  }
 }
 
 const sectionInput = z.object({ key: z.enum(Object.keys(sectionSchemas) as [SectionKey]), data: z.unknown() });
@@ -30,7 +41,13 @@ const idsInput = z.object({ ids: z.array(z.number().int()) });
 export async function saveSection(input: z.input<typeof sectionInput>, ctx: Ctx, db: Db = getDb()) {
   requireAdmin(ctx.locals);
   const { key, data } = parse(sectionInput, input);
-  await sections.saveSection(db, key, parse(sectionSchemas[key], data));
+  const parsed = parse(sectionSchemas[key], data);
+  const antes = key === 'equipo' ? ((await sections.getSection(db, 'equipo')) ?? []) : [];
+  await sections.saveSection(db, key, parsed);
+  if (key === 'equipo') {
+    const usadas = new Set((parsed as typeof antes).map((m) => m.fotoUrl));
+    await borrarBlobs(antes.flatMap((m) => (m.fotoUrl && !usadas.has(m.fotoUrl) ? [m.fotoUrl] : [])));
+  }
   return { ok: true as const };
 }
 

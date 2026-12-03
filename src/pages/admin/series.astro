@@ -1,0 +1,13 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import SeriesEditor from '../../components/admin/SeriesEditor';
+import { getDb } from '../../db/client';
+import { listSeries } from '../../db/repo/series';
+
+const series = (await listSeries(getDb())).map(({ id, titulo, descripcion }) => ({ id, titulo, descripcion: descripcion ?? '' }));
+---
+
+<AdminLayout title="Series">
+  <p>Una serie agrupa actividades que se repiten, como unas jornadas anuales. En la web salen con una pestaña por año.</p>
+  <SeriesEditor client:load series={series} />
+</AdminLayout>

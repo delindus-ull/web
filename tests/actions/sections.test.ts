@@ -1,10 +1,13 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { del } from '@vercel/blob';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Db } from '../../src/db/client';
 import { getSection } from '../../src/db/repo/sections';
 import { listGrados } from '../../src/db/repo/grados';
 import { sections } from '../../src/db/schema';
 import { deleteGrado, reorderGrados, saveGrado, saveSection } from '../../src/actions/handlers';
 import { createTestDb } from '../helpers/db';
+
+vi.mock('@vercel/blob', () => ({ del: vi.fn() }));
 
 const admin = { locals: { adminEmail: 'delindus@ull.edu.es' } as App.Locals };
 const anon = { locals: { adminEmail: null } as App.Locals };
@@ -42,6 +45,15 @@ describe('saveSection action', () => {
     expect(await getSection(db, 'pie')).toEqual(pie);
     await saveSection({ key: 'avisos', data: [{ texto: 'Hola', url: ' www.ull.es ', visibleHasta: '2026-01-01' }] }, admin, db);
     expect((await getSection(db, 'avisos'))?.[0].url).toBe('https://www.ull.es');
+  });
+
+  it('equipo: borra los blobs de las fotos que ya no se usan', async () => {
+    const f = (n: string) => `https://x.public.blob.vercel-storage.com/${n}.webp`;
+    const m = (nombre: string, fotoUrl?: string) => ({ nombre, cargo: 'Vocal', fotoUrl });
+    await saveSection({ key: 'equipo', data: [m('Ana', f('ana')), m('Luis', f('luis')), m('Eva', f('eva'))] }, admin, db);
+    expect(del).not.toHaveBeenCalled();
+    await saveSection({ key: 'equipo', data: [m('Ana', f('ana2')), m('Eva', f('eva'))] }, admin, db);
+    expect(del).toHaveBeenCalledWith([f('ana'), f('luis')]);
   });
 });
 
