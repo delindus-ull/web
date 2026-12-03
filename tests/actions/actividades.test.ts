@@ -11,8 +11,8 @@ vi.mock('../../src/db/repo/actividades', async (orig) => ({ ...(await orig<objec
 
 const admin = { locals: { adminEmail: 'delindus@ull.edu.es' } as App.Locals };
 const anon = { locals: { adminEmail: null } as App.Locals };
-const url = (n: string) => `https://x.public.blob.vercel-storage.com/${n}.webp`;
-const foto = (actividadId: number, n: string) => ({ actividadId, blobUrl: url(n), thumbUrl: url(`${n}-t`), ancho: 1600, alto: 1200, bytes: 100 });
+const url = (n: string, a = 1) => `https://x.public.blob.vercel-storage.com/actividades/${a}/${n}.webp`;
+const foto = (actividadId: number, n: string) => ({ actividadId, blobUrl: url(n, actividadId), thumbUrl: url(`${n}-t`, actividadId), ancho: 1600, alto: 1200, bytes: 100 });
 const act = { titulo: 'Visita', fecha: '2026-03-01', resumen: 'Resumen', serieId: null };
 
 describe('actions de actividades', () => {
@@ -62,7 +62,37 @@ describe('actions de actividades', () => {
 
   it('addFoto en una actividad que ya no existe borra los blobs', async () => {
     await expect(h.addFoto(foto(999, 'a'), admin, db)).rejects.toThrow();
-    expect(del).toHaveBeenCalledWith([url('a'), url('a-t')]);
+    expect(del).toHaveBeenCalledWith([url('a', 999), url('a-t', 999)]);
+  });
+
+  it('addFoto rechaza URLs que no son de sus blobs y nunca las borra', async () => {
+    const { id } = await h.createActividad(act, admin, db);
+    const { id: otra } = await h.createActividad({ ...act, titulo: 'Otra' }, admin, db);
+    const casos = [
+      { blobUrl: 'https://evil.example.com/actividades/1/a.webp' },
+      { blobUrl: `https://x.public.blob.vercel-storage.com/actividades/${otra}/a.webp` },
+      { thumbUrl: 'https://x.public.blob.vercel-storage.com/equipo/ana.webp' },
+      { blobUrl: `http://x.public.blob.vercel-storage.com/actividades/${id}/a.webp` },
+      { blobUrl: `https://x.public.blob.vercel-storage.com.evil.com/actividades/${id}/a.webp` },
+    ];
+    for (const c of casos) {
+      const err = await h.addFoto({ ...foto(id, 'a'), ...c }, admin, db).catch((e) => e);
+      expect(err).toMatchObject({ code: 'BAD_REQUEST' });
+    }
+    expect(del).not.toHaveBeenCalled();
+    expect((await getActividad(db, id))?.fotos).toEqual([]);
+  });
+
+  it('si addFoto falla después de insertar, no borra los blobs de la fila guardada', async () => {
+    const { id } = await h.createActividad(act, admin, db);
+    const fallo = vi.spyOn(db, 'update').mockImplementationOnce(() => {
+      throw new Error('caída al fijar la portada');
+    });
+    await h.addFoto(foto(id, 'a'), admin, db).catch(() => {});
+    fallo.mockRestore();
+    const fs = (await getActividad(db, id))?.fotos ?? [];
+    expect(fs.map((f) => f.blobUrl)).toEqual([url('a', id)]);
+    expect(del).not.toHaveBeenCalled();
   });
 
   it('deleteActividad pasa a del todas las URLs', async () => {

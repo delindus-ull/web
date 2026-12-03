@@ -45,7 +45,9 @@ export default function FotoList({ actividadId, titulo, fotos, setFotos, portada
     const accion = d < 0 ? (j > 0 ? 'subir' : 'bajar') : j < fotos.length - 1 ? 'bajar' : 'subir';
     foco.current = `[data-pos="${j}"] [data-accion="${accion}"]`;
     setFotos(next);
-    if (!(await ejecutar(() => actions.reorderFotos({ actividadId, ids: next.map((f) => f.id) })))) setFotos(fotos);
+    if (await ejecutar(() => actions.reorderFotos({ actividadId, ids: next.map((f) => f.id) }))) return;
+    const orden = new Map(fotos.map((f, k) => [f.id, k]));
+    setFotos((prev) => [...prev].sort((a, b) => (orden.get(a.id) ?? Infinity) - (orden.get(b.id) ?? Infinity)));
   };
 
   const guardarAlt = async (f: Foto) => {
@@ -67,7 +69,7 @@ export default function FotoList({ actividadId, titulo, fotos, setFotos, portada
     const vecina = fotos[i + 1] ?? fotos[i - 1];
     foco.current = vecina ? `[data-id="${vecina.id}"] [data-accion="borrar"]` : '.subida input';
     if (f.id === portadaId) setPortadaId(null);
-    setFotos(fotos.filter((x) => x.id !== f.id));
+    setFotos((prev) => prev.filter((x) => x.id !== f.id));
     onBorrada();
   };
 

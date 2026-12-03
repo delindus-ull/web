@@ -14,8 +14,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const res = await handleUpload({
       body,
       request,
-      onBeforeGenerateToken: async () => {
+      onBeforeGenerateToken: async (pathname) => {
         requireAdmin(locals);
+        if (!/^(actividades\/\d+|equipo)\/[\w.-]+$/.test(pathname) || pathname.includes('..')) throw new ActionError({ code: 'BAD_REQUEST', message: 'Ruta no válida' });
         if (quotaStatus(await usedBytes(getDb()), quotaBytes()) === 'full') throw new ActionError({ code: 'FORBIDDEN', message: CUOTA_LLENA });
         return { allowedContentTypes: ['image/webp', 'image/jpeg'], maximumSizeInBytes: 5_000_000, addRandomSuffix: true };
       },

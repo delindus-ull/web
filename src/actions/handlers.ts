@@ -5,7 +5,7 @@ import { getDb, type Db } from '../db/client';
 import * as grados from '../db/repo/grados';
 import * as sections from '../db/repo/sections';
 import { requireAdmin } from '../lib/auth/guard';
-import { gradoInputSchema, sectionSchemas, type SectionKey } from '../lib/schemas';
+import { esBlobPropio, gradoInputSchema, sectionSchemas, type SectionKey } from '../lib/schemas';
 
 export type Ctx = { locals: App.Locals };
 
@@ -46,7 +46,7 @@ export async function saveSection(input: z.input<typeof sectionInput>, ctx: Ctx,
   await sections.saveSection(db, key, parsed);
   if (key === 'equipo') {
     const usadas = new Set((parsed as typeof antes).map((m) => m.fotoUrl));
-    await borrarBlobs(antes.flatMap((m) => (m.fotoUrl && !usadas.has(m.fotoUrl) ? [m.fotoUrl] : [])));
+    await borrarBlobs(antes.flatMap((m) => (m.fotoUrl && !usadas.has(m.fotoUrl) && esBlobPropio(m.fotoUrl, '/equipo/') ? [m.fotoUrl] : [])));
   }
   return { ok: true as const };
 }

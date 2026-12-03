@@ -15,7 +15,7 @@ const vacio: Record<SectionKey, unknown> = {
   pie: {},
 };
 
-function Campos({ k, data, set, errores }: { k: SectionKey; data: any; set: (d: any) => void; errores: Errores }) {
+function Campos({ k, data, set, errores, onSubiendo }: { k: SectionKey; data: any; set: (d: any) => void; errores: Errores; onSubiendo: (v: boolean) => void }) {
   const c = campos(data, set, errores);
   switch (k) {
     case 'avisos':
@@ -82,7 +82,7 @@ function Campos({ k, data, set, errores }: { k: SectionKey; data: any; set: (d: 
               <>
                 {c('nombre', 'Nombre')}
                 {c('cargo', 'Cargo')}
-                <FotoMiembro url={item.fotoUrl} nombre={item.nombre} onChange={(fotoUrl) => onChange({ ...item, fotoUrl })} />
+                <FotoMiembro url={item.fotoUrl} nombre={item.nombre} onChange={(fotoUrl) => onChange({ ...item, fotoUrl })} onSubiendo={onSubiendo} />
               </>
             );
           }}
@@ -115,6 +115,7 @@ function Campos({ k, data, set, errores }: { k: SectionKey; data: any; set: (d: 
 
 export default function SectionForm({ sectionKey, inicial }: { sectionKey: SectionKey; inicial: unknown }) {
   const [data, setData] = useState<any>(inicial ?? vacio[sectionKey]);
+  const [subidas, setSubidas] = useState(0);
   const { errores, estado, limpiar, enviar } = useEnvio();
   const set = (d: unknown) => {
     setData(d);
@@ -122,11 +123,13 @@ export default function SectionForm({ sectionKey, inicial }: { sectionKey: Secti
   };
   const guardar = async () => {
     const r = await enviar(sectionSchemas[sectionKey], data, (d) => actions.saveSection({ key: sectionKey, data: d }));
-    if (r) setData(r.data);
+    if (r) setData((cur: unknown) => (cur === data ? r.data : cur));
   };
   return (
-    <Formulario onGuardar={guardar} estado={estado} errores={errores}>
-      <Campos k={sectionKey} data={data} set={set} errores={errores} />
+    <Formulario onGuardar={guardar} estado={estado} errores={errores} bloqueado={subidas > 0}>
+      <fieldset class="envio" disabled={estado.tipo === 'guardando'}>
+        <Campos k={sectionKey} data={data} set={set} errores={errores} onSubiendo={(v) => setSubidas((n) => n + (v ? 1 : -1))} />
+      </fieldset>
     </Formulario>
   );
 }

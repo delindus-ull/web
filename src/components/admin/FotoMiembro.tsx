@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'preact/hooks';
 import { resizeImage } from '../../lib/client/resize';
 import { MAX_ORIGEN, mensajeSubida, nombreBase, subir } from '../../lib/client/upload';
 
-export default function FotoMiembro({ url, nombre, onChange }: { url?: string; nombre: string; onChange: (url: string | undefined) => void }) {
+export default function FotoMiembro({ url, nombre, onChange, onSubiendo }: { url?: string; nombre: string; onChange: (url: string | undefined) => void; onSubiendo: (v: boolean) => void }) {
   const id = useId();
   const ultimo = useRef(onChange);
   ultimo.current = onChange;
@@ -13,6 +13,7 @@ export default function FotoMiembro({ url, nombre, onChange }: { url?: string; n
     input.value = '';
     if (!file) return;
     setEstado({ subiendo: true });
+    onSubiendo(true);
     try {
       if (file.size > MAX_ORIGEN) throw new Error('tamano');
       const { blob } = await resizeImage(file, 480);
@@ -21,6 +22,8 @@ export default function FotoMiembro({ url, nombre, onChange }: { url?: string; n
       setEstado({ subiendo: false });
     } catch (e) {
       setEstado({ subiendo: false, error: mensajeSubida(e) });
+    } finally {
+      onSubiendo(false);
     }
   };
 

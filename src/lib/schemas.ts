@@ -25,6 +25,15 @@ export const urlSchema = z
     return url;
   });
 
+export function esBlobPropio(url: string, prefijo: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && u.hostname.endsWith('.public.blob.vercel-storage.com') && u.pathname.startsWith(prefijo);
+  } catch {
+    return false;
+  }
+}
+
 const texto = (max = 2000) => z.string().trim().min(1).max(max);
 
 export const fechaSchema = z

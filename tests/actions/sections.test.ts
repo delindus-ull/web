@@ -48,12 +48,20 @@ describe('saveSection action', () => {
   });
 
   it('equipo: borra los blobs de las fotos que ya no se usan', async () => {
-    const f = (n: string) => `https://x.public.blob.vercel-storage.com/${n}.webp`;
+    const f = (n: string) => `https://x.public.blob.vercel-storage.com/equipo/${n}.webp`;
     const m = (nombre: string, fotoUrl?: string) => ({ nombre, cargo: 'Vocal', fotoUrl });
     await saveSection({ key: 'equipo', data: [m('Ana', f('ana')), m('Luis', f('luis')), m('Eva', f('eva'))] }, admin, db);
     expect(del).not.toHaveBeenCalled();
     await saveSection({ key: 'equipo', data: [m('Ana', f('ana2')), m('Eva', f('eva'))] }, admin, db);
     expect(del).toHaveBeenCalledWith([f('ana'), f('luis')]);
+  });
+
+  it('equipo: nunca borra URLs ajenas a sus blobs', async () => {
+    vi.mocked(del).mockClear();
+    const ajenas = ['https://x.public.blob.vercel-storage.com/actividades/1/a.webp', 'https://www.ull.es/foto.jpg'];
+    await saveSection({ key: 'equipo', data: ajenas.map((fotoUrl, i) => ({ nombre: `M${i}`, cargo: 'Vocal', fotoUrl })) }, admin, db);
+    await saveSection({ key: 'equipo', data: [] }, admin, db);
+    expect(del).not.toHaveBeenCalled();
   });
 });
 

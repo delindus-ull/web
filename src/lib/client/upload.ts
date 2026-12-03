@@ -3,7 +3,7 @@ import { isActionError } from 'astro:actions';
 import { CUOTA_LLENA } from '../quota';
 import { slugify } from '../slug';
 
-export const MAX_ORIGEN = 15 * 1024 * 1024;
+export const MAX_ORIGEN = 15_000_000;
 
 export function nombreBase(file: File): string {
   return slugify(file.name.replace(/\.[^.]*$/, '')) || 'foto';

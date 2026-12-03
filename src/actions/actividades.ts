@@ -5,23 +5,28 @@ import * as repo from '../db/repo/actividades';
 import * as seriesRepo from '../db/repo/series';
 import { requireAdmin } from '../lib/auth/guard';
 import { CUOTA_LLENA, quotaBytes, quotaStatus } from '../lib/quota';
-import { actividadInputSchema, serieInputSchema } from '../lib/schemas';
+import { actividadInputSchema, esBlobPropio, serieInputSchema } from '../lib/schemas';
 import { borrarBlobs, parse, type Ctx } from './handlers';
 
 const id = z.number().int();
 const idInput = z.object({ id });
 const actividadUpdate = actividadInputSchema.extend({ id });
 const publicadaInput = z.object({ id, publicada: z.boolean() });
-const blobUrl = z.url({ protocol: /^https$/ });
-const fotoInput = z.object({
-  actividadId: id,
-  blobUrl,
-  thumbUrl: blobUrl,
-  ancho: z.number().int().positive(),
-  alto: z.number().int().positive(),
-  bytes: z.number().int().nonnegative(),
-  alt: z.string().trim().max(300).default(''),
-});
+const fotoInput = z
+  .object({
+    actividadId: id,
+    blobUrl: z.string(),
+    thumbUrl: z.string(),
+    ancho: z.number().int().positive(),
+    alto: z.number().int().positive(),
+    bytes: z.number().int().nonnegative(),
+    alt: z.string().trim().max(300).default(''),
+  })
+  .superRefine((f, ctx) => {
+    for (const k of ['blobUrl', 'thumbUrl'] as const) {
+      if (!esBlobPropio(f[k], `/actividades/${f.actividadId}/`)) ctx.addIssue({ code: 'custom', path: [k], message: 'URL no válida' });
+    }
+  });
 const altInput = z.object({ id, alt: z.string().max(300) });
 const reorderInput = z.object({ actividadId: id, ids: z.array(id) });
 const portadaInput = z.object({ actividadId: id, fotoId: id });
@@ -62,13 +67,18 @@ export async function deleteActividad(input: z.input<typeof idInput>, ctx: Ctx, 
 export async function addFoto(input: z.input<typeof fotoInput>, ctx: Ctx, db: Db = getDb()) {
   requireAdmin(ctx.locals);
   const { actividadId, ...foto } = parse(fotoInput, input);
-  try {
-    if ((await cuota(db)).status === 'full') throw new ActionError({ code: 'FORBIDDEN', message: CUOTA_LLENA });
-    return { ok: true as const, foto: await repo.addFoto(db, actividadId, foto) };
-  } catch (e) {
+  // only before the insert: afterwards the row may exist and must keep its blobs
+  const rechazo =
+    (await cuota(db)).status === 'full'
+      ? new ActionError({ code: 'FORBIDDEN', message: CUOTA_LLENA })
+      : !(await repo.actividadExiste(db, actividadId))
+        ? new ActionError({ code: 'NOT_FOUND', message: 'La actividad no existe' })
+        : null;
+  if (rechazo) {
     await borrarBlobs([foto.blobUrl, foto.thumbUrl]);
-    throw e;
+    throw rechazo;
   }
+  return { ok: true as const, foto: await repo.addFoto(db, actividadId, foto) };
 }
 
 export async function updateFotoAlt(input: z.input<typeof altInput>, ctx: Ctx, db: Db = getDb()) {

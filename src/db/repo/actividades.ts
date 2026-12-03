@@ -121,6 +121,11 @@ export async function deleteActividad(db: Db, id: number): Promise<string[]> {
   return fs.flatMap((f) => [f.blobUrl, f.thumbUrl]);
 }
 
+export async function actividadExiste(db: Db, id: number): Promise<boolean> {
+  const [row] = await db.select({ id: actividades.id }).from(actividades).where(eq(actividades.id, id));
+  return row !== undefined;
+}
+
 export async function addFoto(db: Db, actividadId: number, input: FotoInput): Promise<Foto> {
   const [act] = await db.select().from(actividades).where(eq(actividades.id, actividadId));
   if (!act) throw new Error('La actividad no existe');

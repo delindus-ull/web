@@ -124,7 +124,7 @@ export function Campo({ label, value, onValue, error, ayuda, area, ...rest }: Ca
   );
 }
 
-export function Formulario({ onGuardar, estado, errores, children }: { onGuardar: () => void; estado: Estado; errores: Errores; children: ComponentChildren }) {
+export function Formulario({ onGuardar, estado, errores, bloqueado, children }: { onGuardar: () => void; estado: Estado; errores: Errores; bloqueado?: boolean; children: ComponentChildren }) {
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
@@ -135,12 +135,12 @@ export function Formulario({ onGuardar, estado, errores, children }: { onGuardar
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        if (estado.tipo !== 'guardando') onGuardar();
+        if (estado.tipo !== 'guardando' && !bloqueado) onGuardar();
       }}
     >
       {children}
       <div class="guardar">
-        <button type="submit" class="b b-primario">
+        <button type="submit" class="b b-primario" disabled={bloqueado}>
           Guardar
         </button>
         <SaveStatus estado={estado} />
