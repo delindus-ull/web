@@ -1,0 +1,48 @@
+---
+import Flecha from '../Flecha.astro';
+
+interface Props {
+  prev: string;
+}
+---
+
+<section id="unete" class="stratum on-azul" style={`--prev: var(--${Astro.props.prev})`}>
+  <div class="wrap unete">
+    <div>
+      <h2>¡Únete!</h2>
+      <p>¿Quieres formar parte de la delegación? Rellena el formulario entrando con tu correo @ull.edu.es.</p>
+    </div>
+    <a class="btn" href="/unete">Quiero unirme <Flecha /></a>
+  </div>
+</section>
+
+<style>
+  .unete {
+    display: grid;
+    gap: 28px;
+    align-items: end;
+  }
+  h2 {
+    font-weight: var(--peso-negro);
+    font-size: clamp(64px, 13vw, 200px);
+    line-height: 0.86;
+    letter-spacing: -0.05em;
+  }
+  p {
+    max-width: 36ch;
+    margin-top: 20px;
+    font-size: clamp(18px, 1.8vw, 22px);
+  }
+  .btn {
+    justify-self: start;
+  }
+  .btn :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+  @media (min-width: 900px) {
+    .unete {
+      grid-template-columns: 1fr auto;
+    }
+  }
+</style>

@@ -1,0 +1,34 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import ActividadForm from '../../../components/admin/ActividadForm';
+import { getDb } from '../../../db/client';
+import { getActividad, usedBytes } from '../../../db/repo/actividades';
+import { listSeries } from '../../../db/repo/series';
+import { todayInCanarias } from '../../../lib/dates';
+import { quotaBytes, quotaStatus } from '../../../lib/quota';
+
+const db = getDb();
+const { id } = Astro.params;
+const nueva = id === 'nueva';
+const row = nueva || !/^\d+$/.test(id!) ? null : await getActividad(db, Number(id));
+if (!nueva && !row) return new Response(null, { status: 404 });
+const actividad = row && {
+  id: row.id,
+  slug: row.slug,
+  titulo: row.titulo,
+  fecha: row.fecha,
+  resumen: row.resumen,
+  serieId: row.serieId,
+  publicada: row.publicada,
+  portadaFotoId: row.portadaFotoId,
+  fotos: row.fotos.map(({ id, blobUrl, thumbUrl, ancho, alto, alt }) => ({ id, blobUrl, thumbUrl, ancho, alto, alt })),
+};
+const series = (await listSeries(db)).map(({ id, titulo }) => ({ id, titulo }));
+const used = await usedBytes(db);
+const quota = quotaBytes();
+---
+
+<AdminLayout title={actividad ? actividad.titulo : 'Nueva actividad'}>
+  <p><a href="/admin/actividades">← Todas las actividades</a></p>
+  <ActividadForm client:load actividad={actividad ?? undefined} series={series} cuota={{ used, quota, status: quotaStatus(used, quota) }} hoy={todayInCanarias()} />
+</AdminLayout>

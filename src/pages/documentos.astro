@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import Flecha from '../components/Flecha.astro';
+import { getDb } from '../db/client';
+import { getSection } from '../db/repo/sections';
+
+const docs = await getSection(getDb(), 'documentos');
+const grupos = docs?.grupos.filter((g) => g.documentos.length > 0) ?? [];
+---
+
+<BaseLayout title="Documentos · DELINDUS" description="Documentos de la delegación y de la Universidad de La Laguna, agrupados por tipo.">
+  <section class="intro on-azul">
+    <div class="wrap">
+      <h1 class="big">Documentos</h1>
+      <p>Los documentos de la delegación y de la ULL que más se consultan.</p>
+    </div>
+  </section>
+  <section class="stratum on-negro" style="--prev: var(--azul)">
+    <div class="wrap grupos">
+      {
+        grupos.length > 0 ? (
+          grupos.map((g) => (
+            <div>
+              <h2>{g.titulo}</h2>
+              <ul class="links">
+                {g.documentos.map((d) => (
+                  <li>
+                    <ExternalLink href={d.url}>
+                      {d.titulo}
+                      <Flecha />
+                    </ExternalLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        ) : (
+          <p>Todavía no hay documentos publicados.</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .grupos {
+    display: grid;
+    gap: var(--espacio-5);
+  }
+  h2 {
+    font-weight: var(--peso-medio);
+    font-size: clamp(20px, 2vw, 26px);
+    color: var(--azul-luz);
+    margin-bottom: var(--espacio-2);
+  }
+  .links a {
+    font-size: clamp(24px, 3vw, 40px);
+  }
+</style>

@@ -1,0 +1,9 @@
+node_modules
+dist
+.astro
+.superpowers/
+.claude/worktrees/
+.env*
+!.env.example
+.data/
+.vercel/

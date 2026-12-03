@@ -1,0 +1,157 @@
+---
+import { getDb } from '../db/client';
+import { listGrados, type Grado } from '../db/repo/grados';
+
+let grados: Grado[] = [];
+try {
+  grados = await listGrados(getDb());
+} catch {}
+const enlaces = [
+  { href: '/', texto: 'Inicio' },
+  ...grados.map((g) => ({ href: `/${g.slug}`, texto: g.siglas })),
+  { href: '/actividades', texto: 'Actividades' },
+  { href: '/documentos', texto: 'Documentos' },
+  { href: '/nosotros', texto: 'Nosotros' },
+  { href: '/contacto', texto: 'Contacto' },
+  { href: '/unete', texto: '¡Únete!', cta: true },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const actual = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
+---
+
+<header class="on-azul">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="DELINDUS, inicio">
+      <img src="/logo-delindus.png" alt="" width="1000" height="784" />
+      DELINDUS
+    </a>
+    <nav aria-label="Principal">
+      <ul class="desk">
+        {
+          enlaces.map((e) => (
+            <li>
+              <a href={e.href} class:list={{ cta: e.cta }} aria-current={actual(e.href) ? 'page' : undefined}>
+                {e.texto}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <details class="menu">
+        <summary>Menú</summary>
+        <ul>
+          {
+            enlaces.map((e) => (
+              <li>
+                <a href={e.href} aria-current={actual(e.href) ? 'page' : undefined}>
+                  {e.texto}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-2);
+    padding-block: var(--espacio-2);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--tactil);
+    text-decoration: none;
+    font-weight: var(--peso-fuerte);
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+  .brand img {
+    width: 36px;
+    height: auto;
+  }
+  ul {
+    list-style: none;
+    display: none;
+  }
+  a:not(.brand) {
+    display: inline-block;
+    padding: 10px 0;
+    text-decoration: none;
+    font-weight: var(--peso-medio);
+    font-size: var(--texto-pequeno);
+  }
+  a:not(.brand):hover,
+  a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+  }
+  .desk {
+    gap: 22px;
+  }
+  .desk .cta {
+    background: var(--blanco);
+    color: var(--negro);
+    padding: 10px 16px;
+  }
+  .desk .cta:hover {
+    text-decoration: none;
+    background: var(--oro);
+  }
+  .desk .cta:focus-visible {
+    outline-color: var(--blanco);
+  }
+  summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    min-height: var(--tactil);
+    padding: 10px 14px;
+    font-weight: var(--peso-medio);
+    background: var(--blanco);
+    color: var(--negro);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu[open] summary {
+    background: var(--oro);
+  }
+  .menu[open] ul {
+    display: grid;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 5;
+    padding: var(--espacio-2) var(--m) var(--espacio-3);
+    background: var(--negro);
+    color: var(--blanco);
+  }
+  .menu[open] a {
+    font-size: 22px;
+    padding: 12px 0;
+  }
+  .menu[open] ul :focus-visible {
+    outline-color: var(--azul-luz);
+  }
+  @media (min-width: 1100px) {
+    .desk {
+      display: flex;
+      align-items: center;
+    }
+    .menu {
+      display: none;
+    }
+  }
+</style>

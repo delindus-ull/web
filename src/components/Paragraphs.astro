@@ -1,0 +1,11 @@
+---
+import { toParagraphs } from '../lib/text';
+
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+{toParagraphs(text).map((p) => <p>{p}</p>)}

@@ -1,0 +1,13 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import GradosList from '../../../components/admin/GradosList';
+import { getDb } from '../../../db/client';
+import { listGrados } from '../../../db/repo/grados';
+
+const grados = (await listGrados(getDb())).map(({ id, siglas, nombre }) => ({ id, siglas, nombre }));
+---
+
+<AdminLayout title="Grados">
+  <p>El orden es el de la portada.</p>
+  <GradosList client:load grados={grados} />
+</AdminLayout>

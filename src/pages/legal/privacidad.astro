@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Content } from '../../content/legal/privacidad.md';
+---
+
+<BaseLayout title="Política de privacidad · DELINDUS" description="Cómo trata la delegación tus datos personales.">
+  <style is:global>
+    :root {
+      --pie-prev: var(--blanco);
+    }
+  </style>
+  <section class="stratum on-light" style="--prev: var(--azul)">
+    <div class="wrap">
+      <article class="prosa">
+        <Content />
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  article :global(h1) {
+    font-weight: var(--peso-negro);
+    font-size: clamp(40px, 6vw, 88px);
+    line-height: 0.95;
+    letter-spacing: var(--tracking-titulo);
+    margin-bottom: var(--espacio-2);
+  }
+</style>

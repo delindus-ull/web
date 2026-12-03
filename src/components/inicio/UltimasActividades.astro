@@ -1,0 +1,57 @@
+---
+import type { ActividadResumen } from '../../db/repo/actividades';
+import ActividadCard from '../ActividadCard.astro';
+
+interface Props {
+  actividades: ActividadResumen[];
+  prev: string;
+}
+
+const { actividades, prev } = Astro.props;
+---
+
+<section id="actividades" class="stratum on-negro" style={`--prev: var(--${prev})`}>
+  <div class="wrap">
+    <div class="act-head">
+      <h2 class="big">Actividades</h2>
+      <a href="/actividades">Ver todas las actividades</a>
+    </div>
+    <ul class="acts">
+      {
+        actividades.map((a) => (
+          <li>
+            <ActividadCard actividad={a} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .act-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--espacio-2);
+    margin-bottom: var(--espacio-4);
+  }
+  .act-head a {
+    font-weight: var(--peso-medio);
+    padding-block: 10px;
+  }
+  .acts {
+    display: grid;
+    gap: var(--espacio-3);
+    list-style: none;
+  }
+  @media (min-width: 900px) {
+    .acts:has(> li + li) {
+      grid-template-columns: 7fr 5fr;
+    }
+    .acts li:first-child {
+      grid-row: span 2;
+    }
+  }
+</style>

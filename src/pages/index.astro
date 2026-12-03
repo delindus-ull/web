@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AvisosBanner from '../components/AvisosBanner.astro';
+import GradoCard from '../components/GradoCard.astro';
+import Hero from '../components/inicio/Hero.astro';
+import NuevosAlumnos from '../components/inicio/NuevosAlumnos.astro';
+import UltimasActividades from '../components/inicio/UltimasActividades.astro';
+import Unete from '../components/inicio/Unete.astro';
+import ContactoBreve from '../components/inicio/ContactoBreve.astro';
+import { getDb } from '../db/client';
+import { getSection } from '../db/repo/sections';
+import { listGrados } from '../db/repo/grados';
+import { latestActividades } from '../db/repo/actividades';
+import { avisosVigentes } from '../lib/dates';
+
+const db = getDb();
+const [avisos, grados, nuevos, actividades, contacto] = await Promise.all([
+  getSection(db, 'avisos'),
+  listGrados(db),
+  getSection(db, 'nuevos-alumnos'),
+  latestActividades(db, 3),
+  getSection(db, 'contacto'),
+]);
+
+const superficies = grados.map((_, i) => (i % 2 === 0 ? 'negro' : 'oro') as 'negro' | 'oro');
+const hayNuevos = !!nuevos && nuevos.enlaces.length > 0;
+const capas = ['azul', ...superficies, ...(hayNuevos ? ['blanco'] : []), ...(actividades.length ? ['negro'] : []), 'azul', ...(contacto ? ['blanco'] : [])];
+const prev = (capa: number) => capas[capa - 1];
+const iNuevos = 1 + grados.length;
+const iActividades = iNuevos + (hayNuevos ? 1 : 0);
+const iUnete = iActividades + (actividades.length ? 1 : 0);
+---
+
+<BaseLayout
+  title="DELINDUS · Delegación de Estudiantes de Ingenierías Industriales"
+  description="Delegación de Estudiantes de Ingenierías Industriales de la Universidad de La Laguna."
+>
+  <Fragment set:html={`<style>:root{--pie-prev:var(--${capas.at(-1)})}</style>`} />
+  <AvisosBanner avisos={avisosVigentes(avisos ?? [])} />
+  <Hero grados={grados} />
+  {grados.map((g, i) => <GradoCard grado={g} superficie={superficies[i]} prev={prev(1 + i)} />)}
+  {hayNuevos && <NuevosAlumnos nuevos={nuevos!} prev={prev(iNuevos)} />}
+  {actividades.length > 0 && <UltimasActividades actividades={actividades} prev={prev(iActividades)} />}
+  <Unete prev={prev(iUnete)} />
+  {contacto && <ContactoBreve contacto={contacto} />}
+</BaseLayout>

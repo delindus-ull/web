@@ -1,0 +1,31 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { getDb } from '../../../db/client';
+import { listActividadesAdmin } from '../../../db/repo/actividades';
+import { listSeries } from '../../../db/repo/series';
+import { fechaLarga } from '../../../lib/dates';
+
+const db = getDb();
+const [actividades, series] = await Promise.all([listActividadesAdmin(db), listSeries(db)]);
+const serie = new Map(series.map((s) => [s.id, s.titulo]));
+---
+
+<AdminLayout title="Actividades">
+  <p>Una actividad nueva empieza como borrador: puedes subir fotos con calma y publicarla cuando esté lista.</p>
+  <a class="b b-primario nuevo" href="/admin/actividades/nueva">Nueva actividad</a>
+  {actividades.length === 0 && <p>Todavía no hay actividades.</p>}
+  <ul class="lista actividades">
+    {
+      actividades.map((a) => (
+        <li class="fila">
+          <a href={`/admin/actividades/${a.id}`}>{a.titulo}</a>
+          <p>
+            <span class={a.publicada ? 'etiqueta publicada' : 'etiqueta'}>{a.publicada ? 'Publicada' : 'Borrador'}</span>
+            {fechaLarga(a.fecha)}
+            {a.serieId !== null && serie.has(a.serieId) && <> · {serie.get(a.serieId)}</>}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</AdminLayout>

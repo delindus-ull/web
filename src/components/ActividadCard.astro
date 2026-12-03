@@ -1,0 +1,75 @@
+---
+import type { ActividadResumen } from '../db/repo/actividades';
+import { fechaLarga } from '../lib/dates';
+
+interface Props {
+  actividad: ActividadResumen;
+}
+
+const { actividad: a } = Astro.props;
+---
+
+<a class="card" href={`/actividades/${a.slug}`}>
+  {
+    a.portada ? (
+      <img class="ph" src={a.portada.thumbUrl} alt={a.portada.alt} loading="lazy" />
+    ) : (
+      <div class="ph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3 8h4l2-3h6l2 3h4v11H3z" />
+          <circle cx="12" cy="13" r="3.5" />
+        </svg>
+      </div>
+    )
+  }
+  <h3>{a.titulo}</h3>
+  <time datetime={a.fecha}>{fechaLarga(a.fecha)}</time>
+</a>
+
+<style>
+  .card {
+    display: block;
+    text-decoration: none;
+  }
+  .ph {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--roca);
+    color: var(--niebla);
+  }
+  .ph svg {
+    width: 44px;
+    height: 44px;
+  }
+  h3 {
+    margin-top: 14px;
+    font-weight: var(--peso-fuerte);
+    font-size: var(--titulo-medio);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  time {
+    display: block;
+    margin-top: 4px;
+    color: var(--niebla);
+    font-size: var(--texto-pequeno);
+  }
+  :global(.on-light) time {
+    color: var(--azul-texto);
+  }
+  .card:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+    text-decoration-color: currentColor;
+  }
+  :global(.on-negro) .card:hover h3 {
+    text-decoration-color: var(--azul-luz);
+  }
+  .card:hover div.ph {
+    background: var(--azul);
+  }
+</style>

@@ -1,0 +1,86 @@
+---
+import type { SectionData } from '../../lib/schemas';
+import ExternalLink from '../ExternalLink.astro';
+
+interface Props {
+  nuevos: SectionData<'nuevos-alumnos'>;
+  prev: string;
+}
+
+const { nuevos, prev } = Astro.props;
+---
+
+<section id="nuevos" class="stratum on-light" style={`--prev: var(--${prev})`}>
+  <div class="wrap">
+    <div class="nuevo-head">
+      <h2 class="big">{nuevos.titulo}</h2>
+      <p>Lo primero que necesitas en la ULL, explicado por quienes ya pasaron por primero.</p>
+    </div>
+    <ul class="bands">
+      {
+        nuevos.enlaces.map((e) => (
+          <li>
+            <ExternalLink href={e.url}>
+              <b>{e.texto}</b>
+              {e.descripcion && <span>{e.descripcion}</span>}
+            </ExternalLink>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .nuevo-head {
+    display: grid;
+    gap: var(--espacio-2);
+    margin-bottom: var(--espacio-4);
+  }
+  .nuevo-head p {
+    max-width: 46ch;
+    font-size: clamp(18px, 1.6vw, 21px);
+  }
+  .bands {
+    list-style: none;
+  }
+  .bands li:nth-child(odd) {
+    background: var(--azul-claro);
+  }
+  .on-light .bands :global(a) {
+    display: grid;
+    gap: 4px;
+    padding: 20px var(--m);
+    margin-inline: calc(var(--m) * -1);
+    text-decoration: none;
+    color: var(--negro);
+  }
+  .bands b {
+    font-weight: var(--peso-fuerte);
+    font-size: clamp(24px, 2.6vw, 36px);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .bands span {
+    color: var(--azul-texto);
+  }
+  .on-light .bands :global(a:hover) b {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+    text-decoration-color: var(--morado);
+  }
+  @media (min-width: 900px) {
+    .nuevo-head {
+      grid-template-columns: 5fr 7fr;
+      gap: 48px;
+      align-items: end;
+    }
+    .on-light .bands :global(a) {
+      grid-template-columns: 5fr 7fr;
+      gap: 48px;
+      align-items: baseline;
+      padding-block: 28px;
+    }
+  }
+</style>
