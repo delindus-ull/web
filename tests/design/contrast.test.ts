@@ -58,3 +58,7 @@ test.each([
 ])('foco %s sobre %s cumple 3:1', (outline, bg) => {
   expect(ratio(outline, bg)).toBeGreaterThanOrEqual(3);
 });
+
+test('azul-luz sobre azul no llega a 3:1, así que no sirve como foco en la cabecera', () => {
+  expect(ratio('azul-luz', 'azul')).toBeLessThan(3);
+});
