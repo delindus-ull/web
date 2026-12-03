@@ -1,0 +1,74 @@
+---
+import type { SectionData } from '../lib/schemas';
+import { sinEsquema } from '../lib/text';
+import ExternalLink from './ExternalLink.astro';
+
+interface Props {
+  contacto: SectionData<'contacto'>;
+  completo?: boolean;
+}
+
+const { contacto: c, completo = false } = Astro.props;
+---
+
+<dl class="datos">
+  <div>
+    <dt>Dónde estamos</dt>
+    <dd>{completo ? c.aula : `${c.aula}, ESIT`}</dd>
+  </div>
+  <div>
+    <dt>Horario de atención</dt>
+    <dd>{c.horarioAtencion}</dd>
+  </div>
+  <div>
+    <dt>Instagram</dt>
+    <dd><ExternalLink href={c.instagramUrl}>{sinEsquema(c.instagramUrl)}</ExternalLink></dd>
+  </div>
+  <div>
+    <dt>Formulario</dt>
+    <dd><ExternalLink href={c.formContactoUrl}>Escríbenos por el formulario de contacto</ExternalLink></dd>
+  </div>
+  {
+    completo ? (
+      <div class="full">
+        <dt>Dirección</dt>
+        <dd>{c.direccion}</dd>
+      </div>
+    ) : (
+      <div class="full">
+        <a class="mas" href="/contacto">Dirección y todos los datos de contacto</a>
+      </div>
+    )
+  }
+</dl>
+
+<style>
+  .datos {
+    display: grid;
+    gap: 28px;
+  }
+  dt {
+    font-weight: var(--peso-fuerte);
+    font-size: 20px;
+  }
+  dd {
+    margin-top: 4px;
+    max-width: 48ch;
+  }
+  .datos :global(a) {
+    display: inline-block;
+    padding-block: 10px;
+    margin-block: -10px;
+  }
+  .mas {
+    font-weight: var(--peso-medio);
+  }
+  @media (min-width: 600px) {
+    .datos {
+      grid-template-columns: 1fr 1fr;
+    }
+    .full {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

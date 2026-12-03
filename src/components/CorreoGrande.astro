@@ -1,0 +1,36 @@
+---
+interface Props {
+  email: string;
+}
+
+const [usuario, dominio] = Astro.props.email.split('@');
+---
+
+<a class="mail" href={`mailto:${Astro.props.email}`}>{usuario}@<wbr />{dominio}</a>
+
+<style>
+  .mail {
+    display: inline-block;
+    margin-top: 20px;
+    font-weight: var(--peso-negro);
+    font-size: clamp(30px, 5.4vw, 80px);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  :global(.intro) .mail {
+    margin-top: var(--espacio-3);
+  }
+  :global(.on-light) .mail {
+    color: var(--negro);
+  }
+  .mail:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 8px;
+  }
+  :global(.on-light) .mail:hover {
+    text-decoration-color: var(--azul-texto);
+  }
+</style>

@@ -1,0 +1,34 @@
+---
+import type { SectionData } from '../../lib/schemas';
+import ContactoDatos from '../ContactoDatos.astro';
+import CorreoGrande from '../CorreoGrande.astro';
+
+interface Props {
+  contacto: SectionData<'contacto'>;
+}
+
+const { contacto } = Astro.props;
+---
+
+<section id="contacto" class="stratum on-light" style="--prev: var(--azul)">
+  <div class="wrap contacto">
+    <div>
+      <h2 class="big">Contacto</h2>
+      <CorreoGrande email={contacto.email} />
+    </div>
+    <ContactoDatos contacto={contacto} />
+  </div>
+</section>
+
+<style>
+  .contacto {
+    display: grid;
+    gap: var(--espacio-4);
+  }
+  @media (min-width: 900px) {
+    .contacto {
+      grid-template-columns: 5fr 7fr;
+      gap: 48px;
+    }
+  }
+</style>

@@ -1,0 +1,109 @@
+---
+import type { ActividadResumen } from '../../db/repo/actividades';
+
+interface Props {
+  actividades: ActividadResumen[];
+  prev: string;
+}
+
+const { actividades, prev } = Astro.props;
+const fecha = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<section id="actividades" class="stratum on-negro" style={`--prev: var(--${prev})`}>
+  <div class="wrap">
+    <div class="act-head">
+      <h2 class="big">Actividades</h2>
+      <a href="/actividades">Ver todas las actividades</a>
+    </div>
+    <ul class="acts">
+      {
+        actividades.map((a) => (
+          <li>
+            <a href={`/actividades/${a.slug}`}>
+              {a.portada ? (
+                <img class="ph" src={a.portada.thumbUrl} alt={a.portada.alt} loading="lazy" />
+              ) : (
+                <div class="ph">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M3 8h4l2-3h6l2 3h4v11H3z" />
+                    <circle cx="12" cy="13" r="3.5" />
+                  </svg>
+                </div>
+              )}
+              <h3>{a.titulo}</h3>
+              <time datetime={a.fecha}>{fecha.format(new Date(`${a.fecha}T00:00:00Z`))}</time>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .act-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--espacio-2);
+    margin-bottom: var(--espacio-4);
+  }
+  .act-head a {
+    font-weight: var(--peso-medio);
+    padding-block: 10px;
+  }
+  .acts {
+    display: grid;
+    gap: var(--espacio-3);
+    list-style: none;
+  }
+  .acts a {
+    display: block;
+    text-decoration: none;
+  }
+  .ph {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--roca);
+    color: var(--niebla);
+  }
+  .ph svg {
+    width: 44px;
+    height: 44px;
+  }
+  h3 {
+    margin-top: 14px;
+    font-weight: var(--peso-fuerte);
+    font-size: var(--titulo-medio);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  time {
+    display: block;
+    margin-top: 4px;
+    color: var(--niebla);
+    font-size: var(--texto-pequeno);
+  }
+  .acts a:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+    text-decoration-color: var(--azul-luz);
+  }
+  .acts a:hover div.ph {
+    background: var(--azul);
+  }
+  @media (min-width: 900px) {
+    .acts:has(> li + li) {
+      grid-template-columns: 7fr 5fr;
+    }
+    .acts li:first-child {
+      grid-row: span 2;
+    }
+  }
+</style>

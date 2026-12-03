@@ -2,6 +2,7 @@
 import type { Grado } from '../db/repo/grados';
 import type { Enlace } from '../lib/schemas';
 import ExternalLink from './ExternalLink.astro';
+import Flecha from './Flecha.astro';
 
 interface Props {
   grado: Grado;
@@ -23,18 +24,14 @@ const enlaces = grado.enlaces as Enlace[];
             <li>
               <ExternalLink href={e.url}>
                 {e.texto}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                  <path d="M4 12h15M13 5l7 7-7 7" />
-                </svg>
+                <Flecha />
               </ExternalLink>
             </li>
           ))}
           <li class="todo">
             <a href={`/${grado.slug}`}>
               Ver todo sobre {grado.siglas}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                <path d="M4 12h15M13 5l7 7-7 7" />
-              </svg>
+              <Flecha />
             </a>
           </li>
         </ul>
@@ -73,7 +70,7 @@ const enlaces = grado.enlaces as Enlace[];
     padding-top: 20px;
     justify-content: flex-start;
   }
-  .todo svg {
+  .todo :global(svg) {
     width: 18px;
     height: 18px;
   }
