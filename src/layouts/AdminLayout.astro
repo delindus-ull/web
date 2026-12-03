@@ -324,20 +324,30 @@ const actual = (href: string) => path === href || path.startsWith(`${href}/`);
   .admin .secciones {
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
     gap: var(--espacio-2);
+    margin-top: var(--espacio-3);
     padding-bottom: var(--espacio-4);
   }
+  .admin main > .secciones {
+    max-width: 1240px;
+  }
   .admin .secciones a {
-    display: flex;
-    align-items: center;
-    min-height: 64px;
-    padding: var(--espacio-2);
+    display: grid;
+    align-content: start;
+    gap: var(--espacio-1);
+    height: 100%;
+    padding: var(--espacio-2) var(--espacio-3) var(--espacio-3);
     border: 2px solid var(--negro);
-    font-weight: var(--peso-fuerte);
-    font-size: 20px;
     text-decoration: none;
     color: var(--negro);
+  }
+  .admin .secciones b {
+    font-weight: var(--peso-fuerte);
+    font-size: 24px;
+  }
+  .admin .secciones span {
+    font-size: var(--texto-pequeno);
   }
   .admin .secciones a:hover {
     background: var(--oro);
@@ -523,6 +533,20 @@ const actual = (href: string) => path === href || path.startsWith(`${href}/`);
       flex: 1;
       min-width: 0;
       padding-top: var(--espacio-4);
+    }
+  }
+  @media (min-width: 1280px) {
+    .admin main > *,
+    .admin astro-island > * {
+      max-width: 1240px;
+    }
+    .admin main > p,
+    .admin .campo {
+      max-width: 760px;
+    }
+    .admin .lista ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
     }
   }
 </style>
