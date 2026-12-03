@@ -12,5 +12,7 @@ export const GET: APIRoute = ({ cookies, redirect }) => {
   const verifier = generateCodeVerifier();
   cookies.set(OAUTH_STATE_COOKIE, state, oauthCookieOptions);
   cookies.set(OAUTH_VERIFIER_COOKIE, verifier, oauthCookieOptions);
-  return redirect(google.createAuthorizationURL(state, verifier, ['openid', 'email', 'profile']).toString());
+  const url = google.createAuthorizationURL(state, verifier, ['openid', 'email', 'profile']);
+  url.searchParams.set('prompt', 'select_account');
+  return redirect(url.toString());
 };
