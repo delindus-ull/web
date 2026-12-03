@@ -11,36 +11,41 @@ interface Props {
 const { contacto: c, completo = false } = Astro.props;
 ---
 
-<dl class="datos">
-  <div>
-    <dt>Dónde estamos</dt>
-    <dd>{completo ? c.aula : `${c.aula}, ESIT`}</dd>
-  </div>
-  <div>
-    <dt>Horario de atención</dt>
-    <dd>{c.horarioAtencion}</dd>
-  </div>
-  <div>
-    <dt>Instagram</dt>
-    <dd><ExternalLink href={c.instagramUrl}>{sinEsquema(c.instagramUrl)}</ExternalLink></dd>
-  </div>
-  <div>
-    <dt>Formulario</dt>
-    <dd><ExternalLink href={c.formContactoUrl}>Escríbenos por el formulario de contacto</ExternalLink></dd>
-  </div>
+<div class="contacto-datos">
+  <dl class="datos">
+    <div>
+      <dt>Dónde estamos</dt>
+      <dd>{completo ? c.aula : `${c.aula}, ESIT`}</dd>
+    </div>
+    <div>
+      <dt>Horario de atención</dt>
+      <dd>{c.horarioAtencion}</dd>
+    </div>
+    <div>
+      <dt>Instagram</dt>
+      <dd><ExternalLink href={c.instagramUrl}>{sinEsquema(c.instagramUrl)}</ExternalLink></dd>
+    </div>
+    <div>
+      <dt>Formulario</dt>
+      <dd><ExternalLink href={c.formContactoUrl}>Escríbenos por el formulario de contacto</ExternalLink></dd>
+    </div>
+    {
+      completo && (
+        <div class="full">
+          <dt>Dirección</dt>
+          <dd>{c.direccion}</dd>
+        </div>
+      )
+    }
+  </dl>
   {
-    completo ? (
-      <div class="full">
-        <dt>Dirección</dt>
-        <dd>{c.direccion}</dd>
-      </div>
-    ) : (
-      <div class="full">
-        <a class="mas" href="/contacto">Dirección y todos los datos de contacto</a>
-      </div>
+    !completo && (
+      <p class="mas">
+        <a href="/contacto">Dirección y todos los datos de contacto</a>
+      </p>
     )
   }
-</dl>
+</div>
 
 <style>
   .datos {
@@ -55,12 +60,13 @@ const { contacto: c, completo = false } = Astro.props;
     margin-top: 4px;
     max-width: 48ch;
   }
-  .datos :global(a) {
+  .contacto-datos :global(a) {
     display: inline-block;
     padding-block: 10px;
     margin-block: -10px;
   }
   .mas {
+    margin-top: 28px;
     font-weight: var(--peso-medio);
   }
   @media (min-width: 600px) {
