@@ -1,4 +1,7 @@
 ---
+import '../../styles/tokens.css';
+import '../../styles/global.css';
+
 export const prerender = false;
 const denied = Astro.url.searchParams.get('error') === 'cuenta';
 ---
@@ -9,12 +12,51 @@ const denied = Astro.url.searchParams.get('error') === 'cuenta';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Acceso · DELINDUS</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/geologica-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
   </head>
-  <body>
+  <body class="on-azul">
     <main>
+      <img src="/logo-delindus.png" alt="DELINDUS" width="1000" height="784" />
       <h1>Acceso al panel</h1>
-      {denied && <p role="alert">Solo la cuenta de la delegación puede acceder</p>}
-      <p><a href="/api/auth/google">Entrar con Google</a></p>
+      <p>Solo puede entrar la cuenta de la delegación.</p>
+      {denied && <p role="alert" class="on-light">Solo la cuenta de la delegación puede acceder</p>}
+      <a class="btn" href="/api/auth/google">Entrar con Google</a>
     </main>
   </body>
 </html>
+
+<style>
+  body {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: var(--m);
+  }
+  main {
+    display: grid;
+    justify-items: start;
+    gap: var(--espacio-3);
+    width: 100%;
+    max-width: 440px;
+  }
+  img {
+    width: 96px;
+    height: auto;
+  }
+  h1 {
+    font-size: var(--titulo-medio);
+    font-weight: var(--peso-fuerte);
+    line-height: 1.1;
+  }
+  [role='alert'] {
+    padding: var(--espacio-2);
+    border-left: 6px solid var(--oro);
+    font-weight: var(--peso-medio);
+  }
+  .btn {
+    min-height: var(--tactil);
+    font-size: var(--texto-base);
+    padding: 12px 24px;
+  }
+</style>
