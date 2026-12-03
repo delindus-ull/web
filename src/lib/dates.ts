@@ -12,3 +12,9 @@ export function avisosVigentes<T extends { visibleHasta: string }>(avisos: T[], 
 export function yearOf(fecha: string): number {
   return Number(fecha.split('-')[0]);
 }
+
+const fechaLargaFmt = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'UTC' });
+
+export function fechaLarga(fecha: string): string {
+  return fechaLargaFmt.format(new Date(`${fecha}T00:00:00Z`));
+}

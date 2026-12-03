@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ActividadCard from '../../components/ActividadCard.astro';
+import SerieTabs from '../../components/SerieTabs.astro';
+import { getDb } from '../../db/client';
+import { getActividadesPublicas } from '../../db/repo/actividades';
+
+const { series, sueltas } = await getActividadesPublicas(getDb());
+const bandas = series.length + (sueltas.length > 0 ? 1 : 0);
+const capa = (i: number) => (i % 2 === 0 ? 'negro' : 'blanco');
+const superficie = (i: number) => (i % 2 === 0 ? 'on-negro' : 'on-light');
+const prev = (i: number) => (i === 0 ? 'azul' : capa(i - 1));
+---
+
+<BaseLayout title="Actividades · DELINDUS" description="Actividades y eventos organizados por la Delegación de Estudiantes de Ingenierías Industriales de la ULL.">
+  <Fragment set:html={`<style>:root{--pie-prev:var(--${bandas > 0 ? capa(bandas - 1) : 'negro'})}</style>`} />
+  <section class="intro on-azul">
+    <div class="wrap">
+      <h1 class="big">Actividades</h1>
+      <p>Jornadas, visitas, concursos y todo lo que organizamos durante el curso.</p>
+    </div>
+  </section>
+  {
+    series.map((s, i) => (
+      <section class={`stratum ${superficie(i)}`} style={`--prev: var(--${prev(i)})`}>
+        <div class="wrap">
+          <SerieTabs serie={s} />
+        </div>
+      </section>
+    ))
+  }
+  {
+    sueltas.length > 0 && (
+      <section class={`stratum ${superficie(series.length)}`} style={`--prev: var(--${prev(series.length)})`}>
+        <div class="wrap sueltas">
+          <h2>{series.length > 0 ? 'Otras actividades' : 'Todas las actividades'}</h2>
+          <div class="cards">
+            {sueltas.map((a) => (
+              <ActividadCard actividad={a} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+  {
+    bandas === 0 && (
+      <section class="stratum on-negro" style="--prev: var(--azul)">
+        <div class="wrap">
+          <p class="vacio">Pronto publicaremos nuestras actividades.</p>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .sueltas {
+    display: grid;
+    gap: var(--espacio-3);
+  }
+  h2 {
+    font-weight: var(--peso-negro);
+    font-size: clamp(36px, 5.5vw, 80px);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+  .vacio {
+    font-size: clamp(22px, 2.4vw, 32px);
+    font-weight: var(--peso-medio);
+  }
+</style>

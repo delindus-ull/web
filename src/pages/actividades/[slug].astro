@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Gallery from '../../components/Gallery.astro';
+import Paragraphs from '../../components/Paragraphs.astro';
+import { getDb } from '../../db/client';
+import { getActividadPublica } from '../../db/repo/actividades';
+import { fechaLarga } from '../../lib/dates';
+
+const actividad = await getActividadPublica(getDb(), Astro.params.slug!);
+if (!actividad) return new Response(null, { status: 404 });
+---
+
+<BaseLayout title={`${actividad.titulo} · DELINDUS`} description={actividad.resumen}>
+  <section class="intro on-azul">
+    <div class="wrap">
+      <a class="volver" href="/actividades">Todas las actividades</a>
+      <h1 class="big">{actividad.titulo}</h1>
+      <p class="meta">
+        <time datetime={actividad.fecha}>{fechaLarga(actividad.fecha)}</time>
+        {actividad.serie && <span> · {actividad.serie.titulo}</span>}
+      </p>
+      <Paragraphs text={actividad.resumen} />
+    </div>
+  </section>
+  <section class="stratum on-negro" style="--prev: var(--azul)">
+    <div class="wrap">
+      {actividad.fotos.length > 0 ? <Gallery fotos={actividad.fotos} titulo={actividad.titulo} /> : <p>Todavía no hay fotos de esta actividad.</p>}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .volver {
+    display: inline-block;
+    font-weight: var(--peso-medio);
+    padding-block: 10px;
+    margin-bottom: var(--espacio-3);
+  }
+  .meta {
+    font-weight: var(--peso-medio);
+  }
+</style>

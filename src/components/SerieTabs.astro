@@ -1,0 +1,135 @@
+---
+import type { SerieConAnios } from '../db/repo/actividades';
+import ActividadCard from './ActividadCard.astro';
+import Paragraphs from './Paragraphs.astro';
+
+interface Props {
+  serie: SerieConAnios;
+}
+
+const { serie } = Astro.props;
+const conPestanas = serie.anios.length > 1;
+const id = (tipo: string, anio: number) => `${tipo}-${serie.slug}-${anio}`;
+---
+
+<div class="serie">
+  <h2>{serie.titulo}</h2>
+  {serie.descripcion && <div class="desc"><Paragraphs text={serie.descripcion} /></div>}
+  {
+    conPestanas ? (
+      <div role="tablist" aria-label={`Años de ${serie.titulo}`} data-tabs>
+        {serie.anios.map(({ anio }, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={id('tab', anio)}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            aria-controls={id('panel', anio)}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            {anio}
+          </button>
+        ))}
+      </div>
+    ) : (
+      <h3 class="anio">{serie.anios[0].anio}</h3>
+    )
+  }
+  {
+    serie.anios.map(({ anio, actividades }, i) => (
+      <div
+        class="cards"
+        role={conPestanas ? 'tabpanel' : undefined}
+        id={conPestanas ? id('panel', anio) : undefined}
+        aria-labelledby={conPestanas ? id('tab', anio) : undefined}
+        hidden={i > 0}
+      >
+        {actividades.map((a) => (
+          <ActividadCard actividad={a} />
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  for (const list of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+      }
+      tab.focus();
+    };
+    list.addEventListener('click', (e) => {
+      const tab = (e.target as Element).closest<HTMLButtonElement>('[role="tab"]');
+      if (tab) select(tab);
+    });
+    list.addEventListener('keydown', (e) => {
+      const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (i < 0 || next === undefined) return;
+      e.preventDefault();
+      select(tabs[(next + tabs.length) % tabs.length]);
+    });
+  }
+</script>
+
+<style>
+  .serie {
+    display: grid;
+    gap: var(--espacio-3);
+  }
+  h2 {
+    font-weight: var(--peso-negro);
+    font-size: clamp(36px, 5.5vw, 80px);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+  .desc {
+    display: grid;
+    gap: var(--espacio-2);
+    max-width: 60ch;
+  }
+  .anio,
+  [role='tab'] {
+    font-weight: var(--peso-fuerte);
+    font-size: clamp(22px, 2.4vw, 32px);
+    letter-spacing: -0.02em;
+  }
+  [role='tablist'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-1);
+  }
+  [role='tab'] {
+    font-family: inherit;
+    min-height: var(--tactil);
+    padding: 6px 18px;
+    border: 2px solid currentColor;
+    border-radius: var(--radio);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  :global(.on-negro) [role='tab'][aria-selected='true'] {
+    background: var(--azul-luz);
+    border-color: var(--azul-luz);
+    color: var(--negro);
+  }
+  :global(.on-light) [role='tab'][aria-selected='true'] {
+    background: var(--azul);
+    border-color: var(--azul);
+    color: var(--blanco);
+  }
+  [role='tab'][aria-selected='false']:hover {
+    background: var(--oro);
+    border-color: var(--oro);
+    color: var(--negro);
+  }
+</style>
