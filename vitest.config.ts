@@ -1,9 +1,10 @@
+/// <reference types="vitest/config" />
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { getViteConfig } from 'astro/config';
 
 const p = (f: string) => fileURLToPath(new URL(f, import.meta.url));
 
-export default defineConfig({
+export default getViteConfig({
   resolve: {
     alias: {
       'astro:actions': p('./node_modules/astro/dist/actions/runtime/client.js'),

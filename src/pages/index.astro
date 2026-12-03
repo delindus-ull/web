@@ -1,16 +1,461 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AvisosBanner from '../components/AvisosBanner.astro';
+import GradoCard from '../components/GradoCard.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import { getDb } from '../db/client';
+import { getSection } from '../db/repo/sections';
+import { listGrados } from '../db/repo/grados';
+import { latestActividades } from '../db/repo/actividades';
+import { avisosVigentes } from '../lib/dates';
+
+const db = getDb();
+const [avisos, grados, nuevos, actividades, contacto] = await Promise.all([
+  getSection(db, 'avisos'),
+  listGrados(db),
+  getSection(db, 'nuevos-alumnos'),
+  latestActividades(db, 3),
+  getSection(db, 'contacto'),
+]);
+
+const superficies = grados.map((_, i) => (i % 2 === 0 ? 'negro' : 'oro') as 'negro' | 'oro');
+const hayNuevos = !!nuevos && nuevos.enlaces.length > 0;
+const capas = ['azul', ...superficies, ...(hayNuevos ? ['blanco'] : []), ...(actividades.length ? ['negro'] : []), 'azul', ...(contacto ? ['blanco'] : [])];
+const prev = (capa: number) => capas[capa - 1];
+const iNuevos = 1 + grados.length;
+const iActividades = iNuevos + (hayNuevos ? 1 : 0);
+const iUnete = iActividades + (actividades.length ? 1 : 0);
+
+const fecha = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'UTC' });
+const sinEsquema = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 ---
 
-<html lang="es">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>DELINDUS</title>
-	</head>
-	<body>
-		<h1>DELINDUS</h1>
-	</body>
-</html>
+<BaseLayout
+  title="DELINDUS · Delegación de Estudiantes de Ingenierías Industriales"
+  description="Delegación de Estudiantes de Ingenierías Industriales de la Universidad de La Laguna."
+>
+  <Fragment set:html={`<style>:root{--pie-prev:var(--${capas.at(-1)})}</style>`} />
+  <AvisosBanner avisos={avisosVigentes(avisos ?? [])} />
+
+  <section class="hero on-azul">
+    <div class="wrap">
+      <h1><span>Somos tu</span> <span>delegación</span></h1>
+      <div class="hero-foot">
+        <p class="lede">
+          Delegación de Estudiantes de Ingenierías Industriales de la ULL. Trabajamos por y para ustedes desde el aula P2.02 de la ESIT.
+        </p>
+        {
+          grados.length > 0 && (
+            <nav class="pick" aria-labelledby="pick-titulo">
+              <p id="pick-titulo">¿Qué estudias?</p>
+              {grados.map((g) => (
+                <a href={`/${g.slug}`}>
+                  <b>{g.siglas}</b>
+                  <span>{g.nombre}</span>
+                </a>
+              ))}
+            </nav>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  {grados.map((g, i) => <GradoCard grado={g} superficie={superficies[i]} prev={prev(1 + i)} />)}
+
+  {
+    hayNuevos && (
+      <section id="nuevos" class="stratum on-light" style={`--prev: var(--${prev(iNuevos)})`}>
+        <div class="wrap">
+          <div class="nuevo-head">
+            <h2 class="big">{nuevos!.titulo}</h2>
+            <p>Lo primero que necesitas en la ULL, explicado por quienes ya pasaron por primero.</p>
+          </div>
+          <ul class="bands">
+            {nuevos!.enlaces.map((e) => (
+              <li>
+                <ExternalLink href={e.url}>
+                  <b>{e.texto}</b>
+                  {e.descripcion && <span>{e.descripcion}</span>}
+                </ExternalLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    actividades.length > 0 && (
+      <section id="actividades" class="stratum on-negro" style={`--prev: var(--${prev(iActividades)})`}>
+        <div class="wrap">
+          <div class="act-head">
+            <h2 class="big">Actividades</h2>
+            <a href="/actividades">Ver todas las actividades</a>
+          </div>
+          <ul class="acts">
+            {actividades.map((a) => (
+              <li>
+                <a href={`/actividades/${a.slug}`}>
+                  {a.portada ? (
+                    <img class="ph" src={a.portada.thumbUrl} alt={a.portada.alt} loading="lazy" />
+                  ) : (
+                    <div class="ph">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path d="M3 8h4l2-3h6l2 3h4v11H3z" />
+                        <circle cx="12" cy="13" r="3.5" />
+                      </svg>
+                    </div>
+                  )}
+                  <h3>{a.titulo}</h3>
+                  <time datetime={a.fecha}>{fecha.format(new Date(`${a.fecha}T00:00:00Z`))}</time>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section id="unete" class="stratum on-azul" style={`--prev: var(--${prev(iUnete)})`}>
+    <div class="wrap unete">
+      <div>
+        <h2>¡Únete!</h2>
+        <p>¿Quieres formar parte de la delegación? Rellena el formulario entrando con tu correo @ull.edu.es.</p>
+      </div>
+      <a class="btn" href="/unete">
+        Quiero unirme
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <path d="M4 12h15M13 5l7 7-7 7" />
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  {
+    contacto && (
+      <section id="contacto" class="stratum on-light" style="--prev: var(--azul)">
+        <div class="wrap contacto">
+          <div>
+            <h2 class="big">Contacto</h2>
+            <a class="mail" href={`mailto:${contacto.email}`}>
+              {contacto.email.split('@')[0]}@<wbr />
+              {contacto.email.split('@')[1]}
+            </a>
+          </div>
+          <dl class="datos">
+            <div>
+              <dt>Dónde estamos</dt>
+              <dd>{contacto.aula}, ESIT</dd>
+            </div>
+            <div>
+              <dt>Horario de atención</dt>
+              <dd>{contacto.horarioAtencion}</dd>
+            </div>
+            <div>
+              <dt>Instagram</dt>
+              <dd>
+                <ExternalLink href={contacto.instagramUrl}>{sinEsquema(contacto.instagramUrl)}</ExternalLink>
+              </dd>
+            </div>
+            <div>
+              <dt>Formulario</dt>
+              <dd>
+                <ExternalLink href={contacto.formContactoUrl}>Escríbenos por el formulario de contacto</ExternalLink>
+              </dd>
+            </div>
+            <div class="full">
+              <a href="/contacto">Dirección y todos los datos de contacto</a>
+            </div>
+          </dl>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .hero h1 {
+    font-weight: var(--peso-negro);
+    font-size: var(--titulo-gigante);
+    line-height: 0.86;
+    letter-spacing: var(--tracking-titulo);
+    padding-top: clamp(24px, 8vh, 96px);
+  }
+  .hero h1 span {
+    display: block;
+  }
+  .lede {
+    max-width: 34ch;
+    font-size: clamp(18px, 2vw, 24px);
+    line-height: 1.4;
+    margin-top: 32px;
+  }
+  .hero-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 56px;
+  }
+  .pick {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espacio-1);
+    margin-top: var(--espacio-4);
+    max-width: 720px;
+  }
+  .pick p {
+    grid-column: 1 / -1;
+    font-weight: var(--peso-medio);
+    font-size: var(--texto-pequeno);
+  }
+  .pick a {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--espacio-1);
+    min-height: 88px;
+    padding: 16px 18px 14px;
+    background: var(--blanco);
+    color: var(--negro);
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pick a:hover {
+    background: var(--oro);
+  }
+  .pick b {
+    font-size: 34px;
+    font-weight: var(--peso-negro);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .pick span {
+    font-size: var(--texto-pequeno);
+    line-height: 1.3;
+  }
+
+  .nuevo-head {
+    display: grid;
+    gap: var(--espacio-2);
+    margin-bottom: var(--espacio-4);
+  }
+  .nuevo-head p {
+    max-width: 46ch;
+    font-size: clamp(18px, 1.6vw, 21px);
+  }
+  .bands {
+    list-style: none;
+  }
+  .bands li:nth-child(odd) {
+    background: var(--azul-claro);
+  }
+  .on-light .bands a {
+    display: grid;
+    gap: 4px;
+    padding: 20px var(--m);
+    margin-inline: calc(var(--m) * -1);
+    text-decoration: none;
+    color: var(--negro);
+  }
+  .bands b {
+    font-weight: var(--peso-fuerte);
+    font-size: clamp(24px, 2.6vw, 36px);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .bands span {
+    color: var(--azul-texto);
+  }
+  .bands a:hover b {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+    text-decoration-color: var(--morado);
+  }
+
+  .act-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--espacio-2);
+    margin-bottom: var(--espacio-4);
+  }
+  .act-head a {
+    font-weight: var(--peso-medio);
+    padding-block: 10px;
+  }
+  .acts {
+    display: grid;
+    gap: var(--espacio-3);
+    list-style: none;
+  }
+  .acts a {
+    display: block;
+    text-decoration: none;
+  }
+  .ph {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--roca);
+    color: var(--niebla);
+  }
+  .ph svg {
+    width: 44px;
+    height: 44px;
+  }
+  .acts h3 {
+    margin-top: 14px;
+    font-weight: var(--peso-fuerte);
+    font-size: var(--titulo-medio);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .acts time {
+    display: block;
+    margin-top: 4px;
+    color: var(--niebla);
+    font-size: var(--texto-pequeno);
+  }
+  .acts a:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+    text-decoration-color: var(--azul-luz);
+  }
+  .acts a:hover div.ph {
+    background: var(--azul);
+  }
+
+  .unete {
+    display: grid;
+    gap: 28px;
+    align-items: end;
+  }
+  .unete h2 {
+    font-weight: var(--peso-negro);
+    font-size: clamp(64px, 13vw, 200px);
+    line-height: 0.86;
+    letter-spacing: -0.05em;
+  }
+  .unete p {
+    max-width: 36ch;
+    margin-top: 20px;
+    font-size: clamp(18px, 1.8vw, 22px);
+  }
+  .unete .btn {
+    justify-self: start;
+  }
+  .btn svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .contacto {
+    display: grid;
+    gap: var(--espacio-4);
+  }
+  .mail {
+    display: inline-block;
+    margin-top: 20px;
+    font-weight: var(--peso-negro);
+    font-size: clamp(30px, 5.4vw, 80px);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .on-light .mail {
+    color: var(--negro);
+  }
+  .mail:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 8px;
+    text-decoration-color: var(--azul-texto);
+  }
+  .datos {
+    display: grid;
+    gap: 28px;
+  }
+  .datos dt {
+    font-weight: var(--peso-fuerte);
+    font-size: 20px;
+  }
+  .datos dd {
+    margin-top: 4px;
+    max-width: 40ch;
+  }
+  .datos a {
+    display: inline-block;
+    padding-block: 10px;
+    margin-block: -10px;
+  }
+  .datos .full a {
+    font-weight: var(--peso-medio);
+  }
+
+  @media (min-width: 600px) {
+    .datos {
+      grid-template-columns: 1fr 1fr;
+    }
+    .datos .full {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 900px) {
+    .hero-foot {
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: end;
+      padding-bottom: 72px;
+    }
+    .nuevo-head {
+      grid-template-columns: 5fr 7fr;
+      gap: 48px;
+      align-items: end;
+    }
+    .on-light .bands a {
+      grid-template-columns: 5fr 7fr;
+      gap: 48px;
+      align-items: baseline;
+      padding-block: 28px;
+    }
+    .acts:has(> li + li) {
+      grid-template-columns: 7fr 5fr;
+    }
+    .acts li:first-child {
+      grid-row: span 2;
+    }
+    .unete {
+      grid-template-columns: 1fr auto;
+    }
+    .contacto {
+      grid-template-columns: 5fr 7fr;
+      gap: 48px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero h1 span {
+      animation: rise 0.9s var(--ease) both;
+    }
+    .hero h1 span + span {
+      animation-delay: 0.08s;
+    }
+    .lede,
+    .pick {
+      animation: rise 1s 0.16s var(--ease) both;
+    }
+    @keyframes rise {
+      from {
+        transform: translateY(0.35em);
+        opacity: 0;
+      }
+    }
+  }
+</style>

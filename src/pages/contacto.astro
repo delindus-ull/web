@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import { getDb } from '../db/client';
+import { getSection } from '../db/repo/sections';
+
+const c = await getSection(getDb(), 'contacto');
+const sinEsquema = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+
+<BaseLayout title="Contacto · DELINDUS" description="Cómo contactar con la Delegación de Estudiantes de Ingenierías Industriales de la ULL.">
+  <style is:global>
+    :root {
+      --pie-prev: var(--blanco);
+    }
+  </style>
+  <section class="intro on-azul">
+    <div class="wrap">
+      <h1 class="big">Contacto</h1>
+      {
+        c && (
+          <a class="mail" href={`mailto:${c.email}`}>
+            {c.email.split('@')[0]}@<wbr />
+            {c.email.split('@')[1]}
+          </a>
+        )
+      }
+    </div>
+  </section>
+  <section class="stratum on-light" style="--prev: var(--azul)">
+    <div class="wrap">
+      {
+        c ? (
+          <dl class="datos">
+            <div>
+              <dt>Dónde estamos</dt>
+              <dd>{c.aula}</dd>
+            </div>
+            <div>
+              <dt>Horario de atención</dt>
+              <dd>{c.horarioAtencion}</dd>
+            </div>
+            <div>
+              <dt>Instagram</dt>
+              <dd>
+                <ExternalLink href={c.instagramUrl}>{sinEsquema(c.instagramUrl)}</ExternalLink>
+              </dd>
+            </div>
+            <div>
+              <dt>Formulario</dt>
+              <dd>
+                <ExternalLink href={c.formContactoUrl}>Escríbenos por el formulario de contacto</ExternalLink>
+              </dd>
+            </div>
+            <div class="full">
+              <dt>Dirección</dt>
+              <dd>{c.direccion}</dd>
+            </div>
+          </dl>
+        ) : (
+          <p>Los datos de contacto no están disponibles ahora mismo.</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .mail {
+    display: inline-block;
+    margin-top: var(--espacio-3);
+    font-weight: var(--peso-negro);
+    font-size: clamp(30px, 5.4vw, 80px);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .mail:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 8px;
+  }
+  .datos {
+    display: grid;
+    gap: 28px;
+  }
+  dt {
+    font-weight: var(--peso-fuerte);
+    font-size: 20px;
+  }
+  dd {
+    margin-top: 4px;
+    max-width: 48ch;
+  }
+  dd a {
+    display: inline-block;
+    padding-block: 10px;
+    margin-block: -10px;
+  }
+  @media (min-width: 600px) {
+    .datos {
+      grid-template-columns: 1fr 1fr;
+    }
+    .full {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Paragraphs from '../components/Paragraphs.astro';
+import { getDb } from '../db/client';
+import { getSection } from '../db/repo/sections';
+
+const db = getDb();
+const [sobre, equipo] = await Promise.all([getSection(db, 'sobre-nosotros'), getSection(db, 'equipo')]);
+const miembros = equipo ?? [];
+const ultima = miembros.length > 0 ? 'negro' : 'blanco';
+---
+
+<BaseLayout title="Nosotros · DELINDUS" description="Quiénes somos en la Delegación de Estudiantes de Ingenierías Industriales de la ULL.">
+  <Fragment set:html={`<style>:root{--pie-prev:var(--${ultima})}</style>`} />
+  <section class="intro on-azul">
+    <div class="wrap">
+      <h1 class="big">¿Quiénes somos?</h1>
+    </div>
+  </section>
+  <section class="stratum on-light" style="--prev: var(--azul)">
+    <div class="wrap">
+      <div class="prosa texto">
+        {sobre ? <Paragraphs text={sobre.texto} /> : <p>Pronto contaremos quiénes somos.</p>}
+      </div>
+    </div>
+  </section>
+  {
+    miembros.length > 0 && (
+      <section class="stratum on-negro" style="--prev: var(--blanco)">
+        <div class="wrap">
+          <h2 class="big">Equipo</h2>
+          <ul class="equipo">
+            {miembros.map((m) => (
+              <li>
+                {m.fotoUrl ? (
+                  <img src={m.fotoUrl} alt={m.nombre} loading="lazy" />
+                ) : (
+                  <div class="ph" aria-hidden="true">
+                    {m.nombre.trim().charAt(0)}
+                  </div>
+                )}
+                <p class="nombre">{m.nombre}</p>
+                <p class="cargo">{m.cargo}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .texto {
+    font-size: clamp(18px, 1.8vw, 22px);
+  }
+  .equipo {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--espacio-4) var(--espacio-3);
+    margin-top: var(--espacio-4);
+  }
+  img,
+  .ph {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: var(--roca);
+  }
+  .ph {
+    display: grid;
+    place-items: center;
+    color: var(--niebla);
+    font-weight: var(--peso-negro);
+    font-size: 64px;
+  }
+  .nombre {
+    margin-top: 12px;
+    font-weight: var(--peso-fuerte);
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .cargo {
+    color: var(--niebla);
+    font-size: var(--texto-pequeno);
+  }
+</style>

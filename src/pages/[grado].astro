@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import Paragraphs from '../components/Paragraphs.astro';
+import { getDb } from '../db/client';
+import { getGradoBySlug } from '../db/repo/grados';
+import type { Enlace } from '../lib/schemas';
+
+const grado = await getGradoBySlug(getDb(), Astro.params.grado!);
+if (!grado) return new Response(null, { status: 404 });
+const enlaces = grado.enlaces as Enlace[];
+---
+
+<BaseLayout title={`${grado.siglas} · DELINDUS`} description={grado.nombre}>
+  <section class="intro on-azul">
+    <div class="wrap">
+      <h1><b>{grado.siglas}</b>{grado.nombre}</h1>
+      <div class="desc"><Paragraphs text={grado.descripcion} /></div>
+    </div>
+  </section>
+  <section class="stratum on-negro" style="--prev: var(--azul)">
+    <div class="wrap">
+      {
+        enlaces.length > 0 ? (
+          <ul class="links">
+            {enlaces.map((e) => (
+              <li>
+                <ExternalLink href={e.url}>
+                  {e.texto}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <path d="M4 12h15M13 5l7 7-7 7" />
+                  </svg>
+                </ExternalLink>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Todavía no hay enlaces para este grado.</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  h1 {
+    font-weight: var(--peso-medio);
+    font-size: clamp(20px, 2vw, 26px);
+    line-height: 1.25;
+    max-width: 24ch;
+  }
+  h1 b {
+    display: block;
+    font-weight: var(--peso-negro);
+    font-size: var(--titulo-gigante);
+    line-height: 0.86;
+    letter-spacing: var(--tracking-titulo);
+    margin-bottom: var(--espacio-2);
+  }
+  .desc {
+    display: grid;
+    gap: var(--espacio-2);
+    max-width: 52ch;
+    margin-top: var(--espacio-3);
+  }
+</style>

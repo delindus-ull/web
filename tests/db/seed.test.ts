@@ -19,7 +19,7 @@ describe('runSeed', () => {
     for (const key of Object.keys(sectionSchemas) as SectionKey[]) {
       expect(await getSection(db, key), key).not.toBeNull();
     }
-    expect((await listGrados(db)).map((g) => g.slug)).toEqual(['gim', 'gieia']);
+    expect((await listGrados(db)).map((g) => g.slug)).toEqual(['gieia', 'gim']);
   });
 
   it('never overwrites edits', async () => {
@@ -33,8 +33,8 @@ describe('runSeed', () => {
 
   it('keeps edited grados and re-inserts only a deleted section', async () => {
     await runSeed(db);
-    const [gim] = await listGrados(db);
-    await saveGrado(db, { ...gim, descripcion: 'Editada' }, gim.id);
+    const [gieia] = await listGrados(db);
+    await saveGrado(db, { ...gieia, descripcion: 'Editada' }, gieia.id);
     const equipo = [{ nombre: 'A', cargo: 'B' }];
     await saveSection(db, 'equipo', equipo);
     await db.delete(sections).where(eq(sections.key, 'pie'));

@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import { getDb } from '../db/client';
+import { getSection } from '../db/repo/sections';
+
+const c = await getSection(getDb(), 'contacto');
+let embed: string | null = null;
+if (c) {
+  const u = new URL(c.formUneteUrl);
+  u.searchParams.set('embedded', 'true');
+  embed = u.toString();
+}
+---
+
+<BaseLayout title="¡Únete! · DELINDUS" description="Forma parte de la Delegación de Estudiantes de Ingenierías Industriales de la ULL.">
+  <style is:global>
+    :root {
+      --pie-prev: var(--blanco);
+    }
+  </style>
+  <section class="intro on-azul">
+    <div class="wrap">
+      <h1 class="big">¡Únete!</h1>
+      <p>¿Quieres formar parte de la delegación? Rellena el formulario.</p>
+      <p class="aviso"><strong>Importante:</strong> entra en Google con tu correo institucional (@ull.edu.es) o el formulario no te dejará enviarlo.</p>
+      {
+        c && (
+          <ExternalLink class="btn" href={c.formUneteUrl}>
+            Abrir el formulario en otra pestaña
+          </ExternalLink>
+        )
+      }
+    </div>
+  </section>
+  <section class="stratum on-light" style="--prev: var(--azul)">
+    <div class="wrap">
+      {
+        embed ? (
+          <iframe src={embed} title="Formulario para unirse" loading="lazy" />
+        ) : (
+          <p>El formulario no está disponible ahora mismo.</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .aviso {
+    font-weight: var(--peso-medio);
+  }
+  .btn {
+    margin-top: var(--espacio-4);
+  }
+  iframe {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    height: 1600px;
+    border: 0;
+    background: var(--blanco);
+  }
+</style>

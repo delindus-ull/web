@@ -1,0 +1,87 @@
+---
+import type { Grado } from '../db/repo/grados';
+import type { Enlace } from '../lib/schemas';
+import ExternalLink from './ExternalLink.astro';
+
+interface Props {
+  grado: Grado;
+  superficie: 'negro' | 'oro';
+  prev: string;
+}
+
+const { grado, superficie, prev } = Astro.props;
+const enlaces = grado.enlaces as Enlace[];
+---
+
+<section id={grado.slug} class={`stratum on-${superficie}`} style={`--prev: var(--${prev})`}>
+  <div class="wrap grado">
+    <h2><b>{grado.siglas}</b>{grado.nombre}</h2>
+    {
+      enlaces.length > 0 && (
+        <ul class="links">
+          {enlaces.slice(0, 3).map((e) => (
+            <li>
+              <ExternalLink href={e.url}>
+                {e.texto}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <path d="M4 12h15M13 5l7 7-7 7" />
+                </svg>
+              </ExternalLink>
+            </li>
+          ))}
+          <li class="todo">
+            <a href={`/${grado.slug}`}>
+              Ver todo sobre {grado.siglas}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M4 12h15M13 5l7 7-7 7" />
+              </svg>
+            </a>
+          </li>
+        </ul>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .grado {
+    display: grid;
+    gap: 28px;
+  }
+  h2 {
+    font-weight: var(--peso-medio);
+    font-size: clamp(20px, 2vw, 26px);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    max-width: 18ch;
+  }
+  h2 b {
+    display: block;
+    font-weight: var(--peso-negro);
+    font-size: clamp(72px, 12vw, 200px);
+    line-height: 0.82;
+    letter-spacing: -0.05em;
+    margin-bottom: var(--espacio-2);
+  }
+  .on-negro h2 b {
+    color: var(--azul-luz);
+  }
+  .todo a {
+    font-size: 20px;
+    font-weight: var(--peso-medio);
+    letter-spacing: 0;
+    padding-top: 20px;
+    justify-content: flex-start;
+  }
+  .todo svg {
+    width: 18px;
+    height: 18px;
+  }
+  @media (min-width: 900px) {
+    .grado {
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: end;
+    }
+  }
+</style>

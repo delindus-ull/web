@@ -53,18 +53,6 @@ export const seedData: { sections: { [K in SectionKey]: SectionData<K> }; grados
   },
   grados: [
     {
-      slug: 'gim',
-      siglas: 'GIM',
-      nombre: 'Grado en Ingeniería Mecánica',
-      descripcion: 'Todo lo necesario sobre el Grado en Ingeniería Mecánica: horarios, exámenes, guía docente y curso cero.',
-      enlaces: [
-        { texto: 'Horarios', url: HORARIOS },
-        { texto: 'Calendario de exámenes', url: EXAMENES },
-        { texto: 'Guía docente', url: 'https://www.ull.es/apps/guias/guias/view_degree/Grado%20en%20Ingeniería%20Mecánica/' },
-        { texto: 'Curso cero', url: 'https://www.ull.es/grados/ingenieria-mecanica/curso-cero-de-matematicas/' },
-      ],
-    },
-    {
       slug: 'gieia',
       siglas: 'GIEIA',
       nombre: 'Grado en Ingeniería Electrónica Industrial y Automática',
@@ -78,6 +66,18 @@ export const seedData: { sections: { [K in SectionKey]: SectionData<K> }; grados
           url: 'https://www.ull.es/apps/guias/guias/view_degree/Grado%20en%20Ingeniería%20Electrónica%20Industrial%20y%20Automática/',
         },
         { texto: 'Curso cero', url: 'https://www.ull.es/grados/ingenieria-electronica-industrial-automatica/curso-cero-de-matematicas/' },
+      ],
+    },
+    {
+      slug: 'gim',
+      siglas: 'GIM',
+      nombre: 'Grado en Ingeniería Mecánica',
+      descripcion: 'Todo lo necesario sobre el Grado en Ingeniería Mecánica: horarios, exámenes, guía docente y curso cero.',
+      enlaces: [
+        { texto: 'Horarios', url: HORARIOS },
+        { texto: 'Calendario de exámenes', url: EXAMENES },
+        { texto: 'Guía docente', url: 'https://www.ull.es/apps/guias/guias/view_degree/Grado%20en%20Ingeniería%20Mecánica/' },
+        { texto: 'Curso cero', url: 'https://www.ull.es/grados/ingenieria-mecanica/curso-cero-de-matematicas/' },
       ],
     },
   ],

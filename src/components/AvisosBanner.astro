@@ -1,0 +1,51 @@
+---
+import type { Aviso } from '../lib/schemas';
+import ExternalLink from './ExternalLink.astro';
+
+interface Props {
+  avisos: Aviso[];
+}
+
+const { avisos } = Astro.props;
+---
+
+{
+  avisos.length > 0 && (
+    <section class="avisos on-oro" aria-label="Avisos">
+      <ul class="wrap">
+        {avisos.map((a) => (
+          <li>
+            <strong>Aviso</strong>
+            <span>
+              {a.texto} {a.url && <ExternalLink href={a.url}>Más información</ExternalLink>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  ul {
+    list-style: none;
+    display: grid;
+    gap: var(--espacio-1);
+    padding-block: 12px;
+    font-size: var(--texto-pequeno);
+  }
+  li {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+  }
+  strong {
+    font-weight: var(--peso-fuerte);
+  }
+  a {
+    display: inline-block;
+    padding-block: 10px;
+    margin-block: -10px;
+    font-weight: var(--peso-medio);
+  }
+</style>
