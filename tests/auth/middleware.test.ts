@@ -73,6 +73,8 @@ describe('middleware', () => {
     expect((await run('/', { res: new Response('x', { status: 404, headers: { 'Content-Type': 'text/html' } }) })).res.headers.has('Cache-Control')).toBe(false);
     expect((await run('/', { res: new Response('{}', { headers: { 'Content-Type': 'application/json' } }) })).res.headers.has('Cache-Control')).toBe(false);
     expect((await run('/', { method: 'POST' })).res.headers.has('Cache-Control')).toBe(false);
+    expect((await run('/', { method: 'HEAD' })).res.headers.get('Cache-Control')).toBe('public, s-maxage=60, stale-while-revalidate=600');
+    expect((await run('/admin', { method: 'HEAD' })).res.headers.get('Cache-Control')).toBe('no-store');
     expect((await run('/', { res: new Response('x', { headers: { 'Content-Type': 'text/html', 'Cache-Control': 'max-age=5' } }) })).res.headers.get('Cache-Control')).toBe('max-age=5');
     expect((await run('/api/auth/google')).res.headers.get('Cache-Control')).toBe('no-store');
   });

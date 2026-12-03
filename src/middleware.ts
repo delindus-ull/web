@@ -39,7 +39,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (isPrivatePath(pathname)) {
       response.headers.set('Cache-Control', 'no-store');
     } else if (
-      context.request.method === 'GET' &&
+      (context.request.method === 'GET' || context.request.method === 'HEAD') &&
       response.status >= 200 &&
       response.status < 300 &&
       response.headers.get('Content-Type')?.includes('text/html')
