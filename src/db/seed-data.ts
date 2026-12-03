@@ -18,14 +18,22 @@ export const seedData: { sections: { [K in SectionKey]: SectionData<K> }; grados
       ],
     },
     documentos: {
-      institucionales: [
-        { titulo: 'Estatutos Sociales', url: drive('1IuRpa4Y2peJyOc3FNQ6oFOalP5E_wc8w') },
-        { titulo: 'Normas de nuestra sede', url: drive('18XmtTjaGsnE30Cu6Pq5DsRazI6VT1nEh') },
-        { titulo: 'Reglamento de asistencia a reuniones', url: drive('1zQoB3TJiu60L3RJ8qmCG19YnotcoMEoW') },
-      ],
-      reglamentos: [
-        { titulo: 'Reglamento de Evaluación y Calificación (julio 2023)', url: drive('1u6ZoBJjfMK6CKycOCExhcFDsrfbBOQt6') },
-        { titulo: 'Directrices generales para la elección de delegados', url: drive('1gm2DWnL3Y2hkGeZgDH8u-3rhHZuk4g43') },
+      grupos: [
+        {
+          titulo: 'Documentos institucionales',
+          documentos: [
+            { titulo: 'Estatutos Sociales', url: drive('1IuRpa4Y2peJyOc3FNQ6oFOalP5E_wc8w') },
+            { titulo: 'Normas de nuestra sede', url: drive('18XmtTjaGsnE30Cu6Pq5DsRazI6VT1nEh') },
+            { titulo: 'Reglamento de asistencia a reuniones', url: drive('1zQoB3TJiu60L3RJ8qmCG19YnotcoMEoW') },
+          ],
+        },
+        {
+          titulo: 'Reglamentos de la ULL',
+          documentos: [
+            { titulo: 'Reglamento de Evaluación y Calificación (julio 2023)', url: drive('1u6ZoBJjfMK6CKycOCExhcFDsrfbBOQt6') },
+            { titulo: 'Directrices generales para la elección de delegados', url: drive('1gm2DWnL3Y2hkGeZgDH8u-3rhHZuk4g43') },
+          ],
+        },
       ],
     },
     'sobre-nosotros': {

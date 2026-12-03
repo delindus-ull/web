@@ -8,7 +8,7 @@ import ListEditor from './ListEditor';
 const vacio: Record<SectionKey, unknown> = {
   avisos: [],
   'nuevos-alumnos': { titulo: '', enlaces: [] },
-  documentos: { institucionales: [], reglamentos: [] },
+  documentos: { grupos: [] },
   equipo: [],
   'sobre-nosotros': { texto: '' },
   contacto: {},
@@ -62,12 +62,19 @@ function Campos({ k, data, set, errores, onSubiendo }: { k: SectionKey; data: an
       );
     case 'documentos':
       return (
-        <>
-          <h2>Documentos institucionales</h2>
-          <Enlaces clave="titulo" items={data.institucionales} set={(v) => set({ ...data, institucionales: v })} errores={errores} prefijo="institucionales." />
-          <h2>Reglamentos</h2>
-          <Enlaces clave="titulo" items={data.reglamentos} set={(v) => set({ ...data, reglamentos: v })} errores={errores} prefijo="reglamentos." />
-        </>
+        <ListEditor
+          nombre="Grupo"
+          items={data.grupos}
+          onChange={(grupos) => set({ ...data, grupos })}
+          empty={() => ({ titulo: '', documentos: [] as Record<string, string>[] })}
+          confirmarQuitar={(g) => g.documentos.length === 0 || window.confirm(`¿Quitar el grupo «${g.titulo || 'sin nombre'}» y ${g.documentos.length === 1 ? 'su documento' : `sus ${g.documentos.length} documentos`}?`)}
+          render={(item, onChange, i) => (
+            <>
+              {campos(item, onChange, errores, `grupos.${i}.`)('titulo', 'Nombre del grupo')}
+              <Enlaces clave="titulo" items={item.documentos} set={(documentos) => onChange({ ...item, documentos })} errores={errores} prefijo={`grupos.${i}.documentos.`} />
+            </>
+          )}
+        />
       );
     case 'equipo':
       return (

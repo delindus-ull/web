@@ -28,10 +28,26 @@ test('section shapes', () => {
   expect(sectionSchemas.equipo.safeParse([{ nombre: 'a', cargo: 'b' }]).success).toBe(true);
   expect(sectionSchemas.pie.safeParse({ nombreLegal: 'a', nci: 'b', cif: 'c' }).success).toBe(true);
   expect(sectionSchemas['nuevos-alumnos'].safeParse({ titulo: 't', enlaces: [{ texto: 'a', url: 'ull.es' }] }).success).toBe(true);
-  expect(sectionSchemas.documentos.safeParse({ institucionales: [{ titulo: 't', url: 'ull.es' }], reglamentos: [] }).success).toBe(true);
+  expect(sectionSchemas.documentos.safeParse({ grupos: [{ titulo: 'g', documentos: [{ titulo: 't', url: 'ull.es' }] }] }).success).toBe(true);
   const contacto = { email: 'a@b.es', instagramUrl: 'instagram.com/x', aula: 'a', direccion: 'd', horarioAtencion: 'h', formContactoUrl: 'f.com', formUneteUrl: 'g.com' };
   expect(sectionSchemas.contacto.safeParse(contacto).success).toBe(true);
   expect(sectionSchemas.contacto.safeParse({ ...contacto, email: 'no' }).success).toBe(false);
+});
+
+test('documentos: errores con ruta por grupo y documento', () => {
+  const r = sectionSchemas.documentos.safeParse({ grupos: [{ titulo: 'g', documentos: [{ titulo: 't', url: 'ull.es' }, { titulo: 'u', url: 'hola' }] }] });
+  expect(r.success).toBe(false);
+  expect(r.error?.issues[0].path).toEqual(['grupos', 0, 'documentos', 1, 'url']);
+});
+
+test('documentos: la forma antigua se convierte en grupos', () => {
+  const doc = { titulo: 't', url: 'https://ull.es' };
+  expect(sectionSchemas.documentos.parse({ institucionales: [doc], reglamentos: [] })).toEqual({
+    grupos: [
+      { titulo: 'Documentos institucionales', documentos: [doc] },
+      { titulo: 'Reglamentos de la ULL', documentos: [] },
+    ],
+  });
 });
 
 test('input schemas', () => {

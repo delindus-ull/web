@@ -29,6 +29,15 @@ describe('sections repo', () => {
     expect(await db.select().from(sections)).toHaveLength(0);
   });
 
+  it('lee documentos guardados con la forma antigua', async () => {
+    const doc = { titulo: 'Estatutos', url: 'https://ull.es/e' };
+    await db.insert(sections).values({ key: 'documentos', data: { institucionales: [doc], reglamentos: [] } });
+    expect((await getSection(db, 'documentos'))?.grupos.map((g) => [g.titulo, g.documentos.length])).toEqual([
+      ['Documentos institucionales', 1],
+      ['Reglamentos de la ULL', 0],
+    ]);
+  });
+
   it('lanza si lo almacenado no cumple el esquema', async () => {
     await db.insert(sections).values({ key: 'pie', data: { viejo: true } });
     await expect(getSection(db, 'pie')).rejects.toBeInstanceOf(ZodError);

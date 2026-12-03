@@ -7,12 +7,14 @@ type Props<T> = {
   empty: () => T;
   onChange: (items: T[]) => void;
   nombre?: string;
+  confirmarQuitar?: (item: T) => boolean;
 };
 
-export default function ListEditor<T>({ items, render, empty, onChange, nombre = 'Elemento' }: Props<T>) {
+export default function ListEditor<T>({ items, render, empty, onChange, nombre = 'Elemento', confirmarQuitar }: Props<T>) {
   const ref = useRef<HTMLDivElement>(null);
   const foco = useRef<string | null>(null);
   const n = nombre.toLowerCase();
+  const fila = (i: number) => `:scope > ol > [data-pos="${i}"]`;
 
   useEffect(() => {
     if (!foco.current) return;
@@ -25,17 +27,18 @@ export default function ListEditor<T>({ items, render, empty, onChange, nombre =
     const next = [...items];
     [next[i], next[j]] = [next[j], next[i]];
     const accion = d < 0 ? (j > 0 ? 'subir' : 'bajar') : j < items.length - 1 ? 'bajar' : 'subir';
-    foco.current = `[data-pos="${j}"] [data-accion="${accion}"]`;
+    foco.current = `${fila(j)} > fieldset > .acciones-item > [data-accion="${accion}"]`;
     onChange(next);
   };
 
   const quitar = (i: number) => {
-    foco.current = items.length > 1 ? `[data-pos="${Math.min(i, items.length - 2)}"] [data-accion="quitar"]` : '[data-accion="anadir"]';
+    if (confirmarQuitar && !confirmarQuitar(items[i])) return;
+    foco.current = items.length > 1 ? `${fila(Math.min(i, items.length - 2))} > fieldset > .acciones-item > [data-accion="quitar"]` : ':scope > [data-accion="anadir"]';
     onChange(items.filter((_, k) => k !== i));
   };
 
   const anadir = () => {
-    foco.current = `[data-pos="${items.length}"] :is(input, textarea)`;
+    foco.current = `${fila(items.length)} :is(input, textarea)`;
     onChange([...items, empty()]);
   };
 

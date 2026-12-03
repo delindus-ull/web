@@ -6,17 +6,14 @@ import { getDb } from '../db/client';
 import { getSection } from '../db/repo/sections';
 
 const docs = await getSection(getDb(), 'documentos');
-const grupos = [
-  { titulo: 'Documentos institucionales', items: docs?.institucionales ?? [] },
-  { titulo: 'Reglamentos de la ULL', items: docs?.reglamentos ?? [] },
-].filter((g) => g.items.length > 0);
+const grupos = docs?.grupos.filter((g) => g.documentos.length > 0) ?? [];
 ---
 
-<BaseLayout title="Documentos · DELINDUS" description="Documentos institucionales de la delegación y reglamentos de la Universidad de La Laguna.">
+<BaseLayout title="Documentos · DELINDUS" description="Documentos de la delegación y de la Universidad de La Laguna, agrupados por tipo.">
   <section class="intro on-azul">
     <div class="wrap">
       <h1 class="big">Documentos</h1>
-      <p>Los documentos de la delegación y los reglamentos de la ULL que más se consultan.</p>
+      <p>Los documentos de la delegación y de la ULL que más se consultan.</p>
     </div>
   </section>
   <section class="stratum on-negro" style="--prev: var(--azul)">
@@ -27,7 +24,7 @@ const grupos = [
             <div>
               <h2>{g.titulo}</h2>
               <ul class="links">
-                {g.items.map((d) => (
+                {g.documentos.map((d) => (
                   <li>
                     <ExternalLink href={d.url}>
                       {d.titulo}
