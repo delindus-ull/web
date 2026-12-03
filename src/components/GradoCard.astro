@@ -17,26 +17,24 @@ const enlaces = grado.enlaces as Enlace[];
 <section id={grado.slug} class={`stratum on-${superficie}`} style={`--prev: var(--${prev})`}>
   <div class="wrap grado">
     <h2><b>{grado.siglas}</b>{grado.nombre}</h2>
-    {
-      enlaces.length > 0 && (
-        <ul class="links">
-          {enlaces.slice(0, 3).map((e) => (
-            <li>
-              <ExternalLink href={e.url}>
-                {e.texto}
-                <Flecha />
-              </ExternalLink>
-            </li>
-          ))}
-          <li class="todo">
-            <a href={`/${grado.slug}`}>
-              Ver todo sobre {grado.siglas}
+    <ul class="links">
+      {
+        enlaces.slice(0, 3).map((e) => (
+          <li>
+            <ExternalLink href={e.url}>
+              {e.texto}
               <Flecha />
-            </a>
+            </ExternalLink>
           </li>
-        </ul>
-      )
-    }
+        ))
+      }
+      <li class="todo">
+        <a href={`/${grado.slug}`}>
+          Ver todo sobre {grado.siglas}
+          <Flecha />
+        </a>
+      </li>
+    </ul>
   </div>
 </section>
 

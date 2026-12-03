@@ -22,12 +22,14 @@ export default function GradoForm({ grado }: { grado?: Grado }) {
   };
   return (
     <Formulario onGuardar={guardar} estado={estado} errores={errores}>
-      {c('siglas', 'Siglas')}
-      {c('nombre', 'Nombre')}
-      {c('slug', 'Dirección en la web', { ayuda: 'Por ejemplo, «gim» para delindus.vercel.app/gim.', autoComplete: 'off', spellcheck: false })}
-      {c('descripcion', 'Descripción', { area: true, ayuda: 'Deja una línea en blanco entre párrafos.' })}
-      <h2>Enlaces</h2>
-      <Enlaces clave="texto" items={data.enlaces} set={(enlaces) => set({ ...data, enlaces })} errores={errores} prefijo="enlaces." />
+      <fieldset class="envio" disabled={estado.tipo === 'guardando'}>
+        {c('siglas', 'Siglas')}
+        {c('nombre', 'Nombre')}
+        {c('slug', 'Dirección en la web', { ayuda: 'Por ejemplo, «gim» para delindus.vercel.app/gim.', autoComplete: 'off', spellcheck: false })}
+        {c('descripcion', 'Descripción', { area: true, ayuda: 'Deja una línea en blanco entre párrafos.' })}
+        <h2>Enlaces</h2>
+        <Enlaces clave="texto" items={data.enlaces} set={(enlaces) => set({ ...data, enlaces })} errores={errores} prefijo="enlaces." />
+      </fieldset>
     </Formulario>
   );
 }

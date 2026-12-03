@@ -50,11 +50,12 @@ describe('Paragraphs', () => {
 });
 
 describe('GradoCard', () => {
-  it('hides the list and "ver todo" without enlaces', async () => {
+  it('without enlaces still links to the grado page and nothing else', async () => {
     const html = await container.renderToString(GradoCard, { props: { grado: grado(0), superficie: 'negro', prev: 'azul' } });
     expect(html).toContain('GIM');
-    expect(html).not.toContain('<ul');
-    expect(html).not.toMatch(/ver todo/i);
+    expect(html.match(/<li[\s>]/g)).toHaveLength(1);
+    expect(html).toMatch(/href="\/gim"[^>]*>\s*Ver todo/i);
+    expect(html).not.toContain('target="_blank"');
   });
 
   it('shows the first 3 of 5 enlaces and "ver todo"', async () => {
