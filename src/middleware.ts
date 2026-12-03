@@ -36,7 +36,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const response = await next();
   if (!response.headers.has('Cache-Control')) {
-    if (protectedRequest || isPrivatePath(pathname)) {
+    if (protectedRequest || isPrivatePath(pathname) || isPrivatePath(context.routePattern ?? '')) {
       response.headers.set('Cache-Control', 'no-store');
     } else if (
       (context.request.method === 'GET' || context.request.method === 'HEAD') &&

@@ -88,5 +88,10 @@ describe('middleware', () => {
       expect(res.status).toBe(200);
       expect(res.headers.get('Cache-Control')).toBe('no-store');
     }
+    for (const routePattern of ['/api/auth/callback', '/admin/login']) {
+      const { res } = await run('/foo', { routePattern });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('Cache-Control')).toBe('no-store');
+    }
   });
 });
