@@ -25,7 +25,7 @@ const actual = (href: string) => path === href || path.startsWith(`${href}/`);
   <body class="admin">
     <a class="skip" href="#main">Saltar al contenido</a>
     <header class="on-azul">
-      <a class="marca" href="/admin">Panel DELINDUS</a>
+      <a class="marca" href="/admin"><span class="largo">Panel&nbsp;</span>DELINDUS</a>
       <div class="sesion">
         <a href="/">Ver web</a>
         <form method="post" action="/api/auth/logout">
@@ -54,7 +54,26 @@ const actual = (href: string) => path === href || path.startsWith(`${href}/`);
 </html>
 
 <style is:global>
+  :root:has(body.admin) {
+    scroll-padding-top: calc(var(--alto-cabecera) + var(--espacio-2));
+  }
+  .admin {
+    --alto-cabecera: calc(var(--tactil) + 2 * var(--espacio-1));
+  }
+  @media (max-width: 479px) {
+    .admin .marca .largo {
+      display: none;
+    }
+  }
+  @media (max-width: 359px) {
+    .admin {
+      --alto-cabecera: calc(2 * var(--tactil) + 3 * var(--espacio-1));
+    }
+  }
   .admin header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -498,7 +517,7 @@ const actual = (href: string) => path === href || path.startsWith(`${href}/`);
     .admin .escritorio {
       display: block;
       position: sticky;
-      top: 0;
+      top: calc(var(--alto-cabecera) + var(--espacio-2));
     }
     .admin main {
       flex: 1;
