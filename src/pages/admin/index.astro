@@ -1,0 +1,11 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { menu } from '../../components/admin/menu';
+---
+
+<AdminLayout title="Panel">
+  <p>Elige qué quieres editar. Los cambios se ven en la web en menos de un minuto.</p>
+  <ul class="secciones">
+    {menu.map((m) => <li><a href={m.href}>{m.texto}</a></li>)}
+  </ul>
+</AdminLayout>

@@ -1,0 +1,130 @@
+import { actions } from 'astro:actions';
+import { useState } from 'preact/hooks';
+import { sectionSchemas, type SectionKey } from '../../lib/schemas';
+import { Enlaces, Formulario, URL_PROPS, campos, useEnvio, type Errores } from './form';
+import ListEditor from './ListEditor';
+
+const vacio: Record<SectionKey, unknown> = {
+  avisos: [],
+  'nuevos-alumnos': { titulo: '', enlaces: [] },
+  documentos: { institucionales: [], reglamentos: [] },
+  equipo: [],
+  'sobre-nosotros': { texto: '' },
+  contacto: {},
+  pie: {},
+};
+
+function Campos({ k, data, set, errores }: { k: SectionKey; data: any; set: (d: any) => void; errores: Errores }) {
+  const c = campos(data, set, errores);
+  switch (k) {
+    case 'avisos':
+      return (
+        <ListEditor
+          nombre="Aviso"
+          items={data}
+          onChange={set}
+          empty={() => ({ texto: '', url: '', visibleHasta: '' })}
+          render={(item, onChange, i) => {
+            const c = campos(item, onChange, errores, `${i}.`);
+            return (
+              <>
+                {c('texto', 'Texto', { area: true })}
+                {c('url', 'Enlace (opcional)', URL_PROPS)}
+                {c('visibleHasta', 'Visible hasta', { type: 'date', ayuda: 'Incluido ese día.' })}
+              </>
+            );
+          }}
+        />
+      );
+    case 'nuevos-alumnos':
+      return (
+        <>
+          {c('titulo', 'Título')}
+          <h2>Enlaces</h2>
+          <ListEditor
+            nombre="Enlace"
+            items={data.enlaces}
+            onChange={(enlaces) => set({ ...data, enlaces })}
+            empty={() => ({ texto: '', descripcion: '', url: '' })}
+            render={(item, onChange, i) => {
+              const c = campos(item, onChange, errores, `enlaces.${i}.`);
+              return (
+                <>
+                  {c('texto', 'Texto')}
+                  {c('descripcion', 'Descripción (opcional)', { area: true })}
+                  {c('url', 'Enlace', URL_PROPS)}
+                </>
+              );
+            }}
+          />
+        </>
+      );
+    case 'documentos':
+      return (
+        <>
+          <h2>Documentos institucionales</h2>
+          <Enlaces clave="titulo" items={data.institucionales} set={(v) => set({ ...data, institucionales: v })} errores={errores} prefijo="institucionales." />
+          <h2>Reglamentos</h2>
+          <Enlaces clave="titulo" items={data.reglamentos} set={(v) => set({ ...data, reglamentos: v })} errores={errores} prefijo="reglamentos." />
+        </>
+      );
+    case 'equipo':
+      return (
+        <ListEditor
+          nombre="Persona"
+          items={data}
+          onChange={set}
+          empty={() => ({ nombre: '', cargo: '' })}
+          render={(item, onChange, i) => {
+            const c = campos(item, onChange, errores, `${i}.`);
+            return (
+              <>
+                {c('nombre', 'Nombre')}
+                {c('cargo', 'Cargo')}
+              </>
+            );
+          }}
+        />
+      );
+    case 'sobre-nosotros':
+      return c('texto', 'Texto', { area: true, rows: 14, ayuda: 'Deja una línea en blanco entre párrafos.' });
+    case 'contacto':
+      return (
+        <>
+          {c('email', 'Email', { type: 'email', autoComplete: 'off' })}
+          {c('instagramUrl', 'Instagram', URL_PROPS)}
+          {c('aula', 'Aula')}
+          {c('direccion', 'Dirección', { area: true })}
+          {c('horarioAtencion', 'Horario de atención', { area: true })}
+          {c('formContactoUrl', 'Formulario de contacto', URL_PROPS)}
+          {c('formUneteUrl', 'Formulario de ¡Únete!', URL_PROPS)}
+        </>
+      );
+    case 'pie':
+      return (
+        <>
+          {c('nombreLegal', 'Nombre legal')}
+          {c('nci', 'NCI')}
+          {c('cif', 'CIF')}
+        </>
+      );
+  }
+}
+
+export default function SectionForm({ sectionKey, inicial }: { sectionKey: SectionKey; inicial: unknown }) {
+  const [data, setData] = useState<any>(inicial ?? vacio[sectionKey]);
+  const { errores, estado, limpiar, enviar } = useEnvio();
+  const set = (d: unknown) => {
+    setData(d);
+    limpiar();
+  };
+  const guardar = async () => {
+    const r = await enviar(sectionSchemas[sectionKey], data, (d) => actions.saveSection({ key: sectionKey, data: d }));
+    if (r) setData(r.data);
+  };
+  return (
+    <Formulario onGuardar={guardar} estado={estado} errores={errores}>
+      <Campos k={sectionKey} data={data} set={set} errores={errores} />
+    </Formulario>
+  );
+}

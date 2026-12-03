@@ -1,0 +1,18 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import GradoForm from '../../../components/admin/GradoForm';
+import { getDb } from '../../../db/client';
+import { listGrados } from '../../../db/repo/grados';
+import type { Enlace } from '../../../lib/schemas';
+
+const { id } = Astro.params;
+const nuevo = id === 'nuevo';
+const row = nuevo ? undefined : (await listGrados(getDb())).find((g) => String(g.id) === id);
+if (!nuevo && !row) return new Response(null, { status: 404 });
+const grado = row && { id: row.id, slug: row.slug, siglas: row.siglas, nombre: row.nombre, descripcion: row.descripcion, enlaces: row.enlaces as Enlace[] };
+---
+
+<AdminLayout title={grado ? grado.siglas : 'Nuevo grado'}>
+  <p><a href="/admin/grados">← Todos los grados</a></p>
+  <GradoForm client:load grado={grado} />
+</AdminLayout>

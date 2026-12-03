@@ -1,0 +1,18 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import SectionForm from '../../components/admin/SectionForm';
+import { menu } from '../../components/admin/menu';
+import { getDb } from '../../db/client';
+import { getSection } from '../../db/repo/sections';
+import { sectionSchemas, type SectionKey } from '../../lib/schemas';
+
+const key = Astro.params.section!;
+if (!Object.hasOwn(sectionSchemas, key)) return new Response(null, { status: 404 });
+const sectionKey = key as SectionKey;
+const datos = await getSection(getDb(), sectionKey);
+const title = menu.find((m) => m.href === `/admin/${sectionKey}`)!.texto;
+---
+
+<AdminLayout title={title}>
+  <SectionForm client:load sectionKey={sectionKey} inicial={datos} />
+</AdminLayout>

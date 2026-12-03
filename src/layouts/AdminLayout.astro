@@ -1,0 +1,348 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { menu } from '../components/admin/menu';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '');
+const actual = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title} · Panel DELINDUS</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/geologica-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class="admin">
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="on-azul">
+      <a class="marca" href="/admin">Panel DELINDUS</a>
+      <div class="sesion">
+        <a href="/">Ver web</a>
+        <form method="post" action="/api/auth/logout">
+          <button type="submit">Cerrar sesión</button>
+        </form>
+      </div>
+    </header>
+    <div class="cuerpo">
+      <nav aria-label="Secciones del panel" class="on-negro">
+        <details class="movil">
+          <summary>Secciones</summary>
+          <ul>
+            {menu.map((m) => <li><a href={m.href} aria-current={actual(m.href) ? 'page' : undefined}>{m.texto}</a></li>)}
+          </ul>
+        </details>
+        <ul class="escritorio">
+          {menu.map((m) => <li><a href={m.href} aria-current={actual(m.href) ? 'page' : undefined}>{m.texto}</a></li>)}
+        </ul>
+      </nav>
+      <main id="main" class="on-light">
+        <h1>{title}</h1>
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  .admin header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--espacio-1) var(--espacio-2);
+    padding: var(--espacio-1) var(--m);
+  }
+  .admin .marca {
+    font-weight: var(--peso-fuerte);
+    font-size: 20px;
+    text-decoration: none;
+    min-height: var(--tactil);
+    display: flex;
+    align-items: center;
+  }
+  .admin .sesion {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-2);
+    font-size: var(--texto-pequeno);
+    font-weight: var(--peso-medio);
+  }
+  .admin .sesion a {
+    min-height: var(--tactil);
+    display: flex;
+    align-items: center;
+  }
+  .admin .sesion button {
+    font: inherit;
+    min-height: var(--tactil);
+    padding: 8px 14px;
+    border: 0;
+    border-radius: var(--radio);
+    background: var(--blanco);
+    color: var(--negro);
+    cursor: pointer;
+  }
+  .admin .sesion button:hover {
+    background: var(--oro);
+  }
+  .admin .cuerpo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .admin nav ul {
+    list-style: none;
+  }
+  .admin nav a {
+    display: block;
+    padding: 10px var(--m);
+    border-left: 4px solid transparent;
+    text-decoration: none;
+    font-weight: var(--peso-medio);
+  }
+  .admin nav a:hover,
+  .admin nav a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+  }
+  .admin nav a[aria-current] {
+    border-left-color: var(--azul-luz);
+  }
+  .admin nav :focus-visible {
+    outline-offset: -3px;
+  }
+  .admin .movil summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    min-height: var(--tactil);
+    padding: 10px var(--m);
+    font-weight: var(--peso-medio);
+  }
+  .admin .movil summary::-webkit-details-marker {
+    display: none;
+  }
+  .admin .movil summary::after {
+    content: '▾';
+    margin-left: 8px;
+  }
+  .admin .movil[open] summary::after {
+    content: '▴';
+  }
+  .admin .movil ul {
+    padding-bottom: var(--espacio-1);
+  }
+  .admin .escritorio {
+    display: none;
+  }
+  .admin main {
+    padding: var(--espacio-3) var(--m) 0;
+  }
+  .admin main > *,
+  .admin astro-island > * {
+    max-width: 760px;
+  }
+  .admin h1 {
+    font-weight: var(--peso-negro);
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: var(--espacio-3);
+  }
+  .admin main h2 {
+    font-weight: var(--peso-fuerte);
+    font-size: 22px;
+    margin: var(--espacio-4) 0 var(--espacio-2);
+  }
+  .admin .campo {
+    display: grid;
+    gap: 6px;
+    margin-block: var(--espacio-2);
+  }
+  .admin .campo label {
+    font-weight: var(--peso-medio);
+    font-size: var(--texto-pequeno);
+  }
+  .admin .ayuda {
+    font-size: var(--texto-pequeno);
+    color: var(--azul-texto);
+  }
+  .admin input,
+  .admin textarea {
+    font: inherit;
+    width: 100%;
+    min-height: var(--tactil);
+    padding: 8px 12px;
+    border: 2px solid var(--negro);
+    border-radius: var(--radio);
+    background: var(--blanco);
+    color: var(--negro);
+  }
+  .admin textarea {
+    resize: vertical;
+  }
+  .admin [aria-invalid='true'] {
+    border: 3px solid var(--morado);
+  }
+  .admin .error {
+    justify-self: start;
+    background: var(--oro);
+    color: var(--negro);
+    padding: 2px 10px;
+    font-size: var(--texto-pequeno);
+    font-weight: var(--peso-medio);
+  }
+  .admin .lista ol {
+    list-style: none;
+    display: grid;
+    gap: var(--espacio-2);
+    margin-bottom: var(--espacio-2);
+  }
+  .admin fieldset {
+    border: 2px solid var(--negro);
+    background: var(--azul-claro);
+    padding: 0 var(--espacio-2) var(--espacio-2);
+    min-width: 0;
+  }
+  .admin legend {
+    font-weight: var(--peso-fuerte);
+    background: var(--negro);
+    color: var(--blanco);
+    padding: 2px 10px;
+  }
+  .admin .acciones-item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-1);
+  }
+  .admin .b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: inherit;
+    font-size: var(--texto-pequeno);
+    font-weight: var(--peso-medio);
+    min-height: var(--tactil);
+    padding: 8px 16px;
+    border: 2px solid var(--negro);
+    border-radius: var(--radio);
+    background: var(--blanco);
+    color: var(--negro);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .admin .b:hover:not(:disabled) {
+    background: var(--oro);
+  }
+  .admin .b:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .admin .b-primario {
+    background: var(--negro);
+    color: var(--blanco);
+    font-weight: var(--peso-fuerte);
+    padding-inline: 28px;
+  }
+  .admin .b-primario:hover:not(:disabled) {
+    color: var(--negro);
+  }
+  .admin main a.b {
+    color: var(--negro);
+  }
+  .admin main a.b-primario {
+    color: var(--blanco);
+  }
+  .admin main a.b-primario:hover {
+    color: var(--negro);
+  }
+  .admin .guardar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-1) var(--espacio-2);
+    margin-top: var(--espacio-4);
+    padding-block: var(--espacio-2);
+    background: var(--blanco);
+    border-top: 2px solid var(--negro);
+  }
+  .admin .estado {
+    font-size: var(--texto-pequeno);
+    font-weight: var(--peso-medio);
+  }
+  .admin .estado-error {
+    background: var(--oro);
+    padding: 2px 10px;
+  }
+  .admin .fila {
+    display: grid;
+    gap: var(--espacio-1);
+    padding-block: var(--espacio-2);
+    border-bottom: 2px solid var(--negro);
+  }
+  .admin .fila a {
+    font-size: 20px;
+  }
+  .admin .nuevo {
+    margin-block: var(--espacio-2);
+  }
+  .admin .secciones {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: var(--espacio-2);
+    padding-bottom: var(--espacio-4);
+  }
+  .admin .secciones a {
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    padding: var(--espacio-2);
+    border: 2px solid var(--negro);
+    font-weight: var(--peso-fuerte);
+    font-size: 20px;
+    text-decoration: none;
+    color: var(--negro);
+  }
+  .admin .secciones a:hover {
+    background: var(--oro);
+  }
+  @media (min-width: 900px) {
+    .admin .cuerpo {
+      flex-direction: row;
+    }
+    .admin nav {
+      flex: none;
+      width: 240px;
+      padding-block: var(--espacio-2);
+    }
+    .admin .movil {
+      display: none;
+    }
+    .admin .escritorio {
+      display: block;
+      position: sticky;
+      top: 0;
+    }
+    .admin main {
+      flex: 1;
+      min-width: 0;
+      padding-top: var(--espacio-4);
+    }
+  }
+</style>
