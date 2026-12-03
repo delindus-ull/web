@@ -70,8 +70,8 @@ function Campos({ k, data, set, errores, onSubiendo }: { k: SectionKey; data: an
           confirmarQuitar={(g) => g.documentos.length === 0 || window.confirm(`¿Quitar el grupo «${g.titulo || 'sin nombre'}» y ${g.documentos.length === 1 ? 'su documento' : `sus ${g.documentos.length} documentos`}?`)}
           render={(item, onChange, i) => (
             <>
-              {campos(item, onChange, errores, `grupos.${i}.`)('titulo', 'Nombre del grupo')}
-              <Enlaces clave="titulo" items={item.documentos} set={(documentos) => onChange({ ...item, documentos })} errores={errores} prefijo={`grupos.${i}.documentos.`} />
+              {campos(item, onChange, errores, `grupos.${i}.`)('titulo', 'Nombre del grupo', { ayuda: 'Los grupos sin documentos no se muestran en la web.' })}
+              <Enlaces nombre="Documento" clave="titulo" items={item.documentos} set={(documentos) => onChange({ ...item, documentos })} errores={errores} prefijo={`grupos.${i}.documentos.`} />
             </>
           )}
         />

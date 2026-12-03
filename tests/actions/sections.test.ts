@@ -36,6 +36,18 @@ describe('saveSection action', () => {
     expect(await db.select().from(sections)).toHaveLength(0);
   });
 
+  it('documentos: rechaza la forma antigua al escribir', async () => {
+    const data = { institucionales: [{ titulo: 't', url: 'https://ull.es' }], reglamentos: [] };
+    await expect(saveSection({ key: 'documentos', data }, admin, db)).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    expect(await db.select().from(sections)).toHaveLength(0);
+  });
+
+  it('documentos: con grupos y claves antiguas, guarda los grupos', async () => {
+    const grupos = [{ titulo: 'Actas', documentos: [{ titulo: 't', url: 'https://ull.es' }] }];
+    await saveSection({ key: 'documentos', data: { grupos, institucionales: [], reglamentos: [] } }, admin, db);
+    expect(await getSection(db, 'documentos')).toEqual({ grupos });
+  });
+
   it('rechaza una clave de sección desconocida', async () => {
     await expect(saveSection({ key: 'nope' as never, data: {} }, admin, db)).rejects.toMatchObject({ code: 'BAD_REQUEST' });
   });

@@ -159,10 +159,10 @@ export function campos(obj: any, set: (o: any) => void, errores: Errores, prefij
   );
 }
 
-export function Enlaces({ items, set, errores, prefijo, clave }: { items: Obj[]; set: (v: Obj[]) => void; errores: Errores; prefijo: string; clave: 'texto' | 'titulo' }) {
+export function Enlaces({ items, set, errores, prefijo, clave, nombre = 'Enlace' }: { items: Obj[]; set: (v: Obj[]) => void; errores: Errores; prefijo: string; clave: 'texto' | 'titulo'; nombre?: string }) {
   return (
     <ListEditor
-      nombre="Enlace"
+      nombre={nombre}
       items={items}
       onChange={set}
       empty={() => ({ [clave]: '', url: '' })}

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import {
-  actividadInputSchema, enlaceSchema, gradoInputSchema, sectionSchemas, serieInputSchema, urlSchema,
+  actividadInputSchema, documentosLectura, enlaceSchema, gradoInputSchema, sectionSchemas, serieInputSchema, urlSchema,
 } from '../../src/lib/schemas';
 
 test('urlSchema normalizes and rejects', () => {
@@ -40,14 +40,28 @@ test('documentos: errores con ruta por grupo y documento', () => {
   expect(r.error?.issues[0].path).toEqual(['grupos', 0, 'documentos', 1, 'url']);
 });
 
-test('documentos: la forma antigua se convierte en grupos', () => {
+test('documentos: la forma antigua se convierte en grupos solo al leer', () => {
   const doc = { titulo: 't', url: 'https://ull.es' };
-  expect(sectionSchemas.documentos.parse({ institucionales: [doc], reglamentos: [] })).toEqual({
+  expect(documentosLectura.parse({ institucionales: [doc], reglamentos: [] })).toEqual({
     grupos: [
       { titulo: 'Documentos institucionales', documentos: [doc] },
       { titulo: 'Reglamentos de la ULL', documentos: [] },
     ],
   });
+  expect(sectionSchemas.documentos.safeParse({ institucionales: [doc], reglamentos: [] }).success).toBe(false);
+});
+
+test('documentos: dato antiguo parcial', () => {
+  const doc = { titulo: 't', url: 'https://ull.es' };
+  expect(documentosLectura.parse({ institucionales: [doc] }).grupos.map((g) => g.documentos)).toEqual([[doc], []]);
+  expect(documentosLectura.parse({ reglamentos: [doc] }).grupos.map((g) => g.documentos)).toEqual([[], [doc]]);
+});
+
+test('documentos: si hay grupos, no se pierden aunque haya claves antiguas', () => {
+  const grupos = [{ titulo: 'Actas', documentos: [{ titulo: 't', url: 'https://ull.es' }] }];
+  const mixto = { grupos, institucionales: [], reglamentos: [] };
+  expect(documentosLectura.parse(mixto)).toEqual({ grupos });
+  expect(sectionSchemas.documentos.parse(mixto)).toEqual({ grupos });
 });
 
 test('input schemas', () => {

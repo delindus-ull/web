@@ -53,13 +53,7 @@ export const sectionSchemas = {
     titulo: texto(),
     enlaces: z.array(z.object({ texto: texto(120), descripcion: texto().optional(), url: urlSchema })),
   }),
-  documentos: z.preprocess(
-    (v: any) =>
-      Array.isArray(v?.institucionales)
-        ? { grupos: [{ titulo: 'Documentos institucionales', documentos: v.institucionales }, { titulo: 'Reglamentos de la ULL', documentos: v.reglamentos }] }
-        : v,
-    z.object({ grupos: z.array(z.object({ titulo: texto(), documentos: z.array(z.object({ titulo: texto(), url: urlSchema })) })) }),
-  ),
+  documentos: z.object({ grupos: z.array(z.object({ titulo: texto(), documentos: z.array(z.object({ titulo: texto(), url: urlSchema })) })) }),
   equipo: z.array(z.object({ nombre: texto(), cargo: texto(), fotoUrl: urlSchema.optional() })),
   'sobre-nosotros': z.object({ texto: z.string().trim().min(1) }),
   contacto: z.object({
@@ -73,6 +67,19 @@ export const sectionSchemas = {
   }),
   pie: z.object({ nombreLegal: texto(), nci: texto(), cif: texto() }),
 } as const;
+
+export const documentosLectura = z.preprocess(
+  (v: any) =>
+    v && v.grupos === undefined && (v.institucionales || v.reglamentos)
+      ? {
+          grupos: [
+            { titulo: 'Documentos institucionales', documentos: v.institucionales ?? [] },
+            { titulo: 'Reglamentos de la ULL', documentos: v.reglamentos ?? [] },
+          ],
+        }
+      : v,
+  sectionSchemas.documentos,
+);
 
 export type SectionKey = keyof typeof sectionSchemas;
 export type SectionData<K extends SectionKey> = z.infer<(typeof sectionSchemas)[K]>;
