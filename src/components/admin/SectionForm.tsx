@@ -92,15 +92,15 @@ function Campos({ k, data, set, errores, onSubiendo }: { k: SectionKey; data: an
       return c('texto', 'Texto', { area: true, rows: 14, ayuda: 'Deja una línea en blanco entre párrafos.' });
     case 'contacto':
       return (
-        <>
+        <div class="campos-2">
           {c('email', 'Email', { type: 'email', autoComplete: 'off' })}
           {c('instagramUrl', 'Instagram', URL_PROPS)}
           {c('aula', 'Aula')}
-          {c('direccion', 'Dirección', { area: true })}
-          {c('horarioAtencion', 'Horario de atención', { area: true })}
+          {c('horarioAtencion', 'Horario de atención', { area: true, rows: 3 })}
+          <div class="ancho">{c('direccion', 'Dirección', { area: true, rows: 3 })}</div>
           {c('formContactoUrl', 'Formulario de contacto', URL_PROPS)}
           {c('formUneteUrl', 'Formulario de ¡Únete!', URL_PROPS)}
-        </>
+        </div>
       );
     case 'pie':
       return (

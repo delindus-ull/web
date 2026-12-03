@@ -544,6 +544,18 @@ const actual = (href: string) => path === href || path.startsWith(`${href}/`);
     .admin .campo {
       max-width: 760px;
     }
+    .admin .campos-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--espacio-3);
+      align-items: start;
+    }
+    .admin .campos-2 .campo {
+      max-width: none;
+    }
+    .admin .campos-2 > .ancho {
+      grid-column: 1 / -1;
+    }
     .admin .lista ol:not(:has(> .fila)) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: start;
