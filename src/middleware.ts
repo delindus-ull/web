@@ -24,7 +24,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (!adminEmail && protectedRequest) {
     if (isFormAction || isApiPath(pathname) || /^\/(api|_actions)(\/|$)/i.test(context.routePattern ?? '')) {
-      return new Response(JSON.stringify({ error: 'No autorizado' }), {
+      return new Response(JSON.stringify({ error: 'No autorizado', type: 'AstroActionError', code: 'UNAUTHORIZED' }), {
         status: 401,
         headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
       });
@@ -36,7 +36,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const response = await next();
   if (!response.headers.has('Cache-Control')) {
-    if (isPrivatePath(pathname)) {
+    if (protectedRequest || isPrivatePath(pathname)) {
       response.headers.set('Cache-Control', 'no-store');
     } else if (
       (context.request.method === 'GET' || context.request.method === 'HEAD') &&

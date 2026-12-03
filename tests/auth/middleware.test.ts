@@ -38,7 +38,9 @@ describe('middleware', () => {
     expect(page.res.headers.get('Cache-Control')).toBe('no-store');
     expect((await run('/admin/x%2f..%2flogin')).res.status).toBe(302);
     expect((await run('/api/admin/blob')).res.status).toBe(401);
-    expect((await run('/_actions/saveSection', { method: 'POST' })).res.status).toBe(401);
+    const action = (await run('/_actions/saveSection', { method: 'POST' })).res;
+    expect(action.status).toBe(401);
+    expect(await action.json()).toMatchObject({ type: 'AstroActionError', code: 'UNAUTHORIZED' });
     expect((await run('/actividades?_action=saveSection', { method: 'POST' })).res.status).toBe(401);
     expect((await run('/admin/login')).res.status).toBe(200);
   });
@@ -77,5 +79,14 @@ describe('middleware', () => {
     expect((await run('/admin', { method: 'HEAD' })).res.headers.get('Cache-Control')).toBe('no-store');
     expect((await run('/', { res: new Response('x', { headers: { 'Content-Type': 'text/html', 'Cache-Control': 'max-age=5' } }) })).res.headers.get('Cache-Control')).toBe('max-age=5');
     expect((await run('/api/auth/google')).res.headers.get('Cache-Control')).toBe('no-store');
+  });
+
+  it('never caches an admin route even when url.pathname looks public', async () => {
+    const token = await createSessionToken(A, S);
+    for (const method of ['GET', 'HEAD']) {
+      const { res } = await run('/foo', { token, method, routePattern: '/admin/[section]' });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('Cache-Control')).toBe('no-store');
+    }
   });
 });
