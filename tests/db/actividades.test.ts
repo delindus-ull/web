@@ -61,6 +61,7 @@ describe('actividades', () => {
     expect((await getActividad(db, a.id))?.portada?.thumbUrl).toBe('t1');
     await setPortada(db, a.id, f2.id);
     expect((await latestActividades(db))[0].portada?.thumbUrl).toBe('t2');
+    expect((await latestActividades(db))[0].miniaturas.map((f) => f.thumbUrl)).toEqual(['t2', 't1']);
     await reorderFotos(db, a.id, [f2.id, f1.id]);
     expect((await getActividadPublica(db, a.slug))?.fotos.map((f) => f.id)).toEqual([f2.id, f1.id]);
     expect(await deleteFoto(db, f2.id)).toEqual(['b2', 't2']);

@@ -17,6 +17,7 @@ const actividad = (id: number, fecha: string, portada: ActividadResumen['portada
   fecha,
   resumen: 'Resumen',
   portada,
+  miniaturas: portada ? [portada] : [],
   serieId: 1,
 });
 
@@ -45,6 +46,24 @@ describe('SerieTabs', () => {
     expect(html).toMatch(/<button[^>]*role="tab"[^>]*aria-selected="true"[^>]*>\s*2026/);
     expect(html).toMatch(/<button[^>]*role="tab"[^>]*aria-selected="false"[^>]*>\s*2025/);
     expect(html).toMatch(/role="tabpanel"[^>]*aria-labelledby="tab-semana-industrial-2025"[^>]*hidden/);
+  });
+});
+
+describe('SerieTabs photos', () => {
+  const conFotos = (id: number): ActividadResumen => ({
+    ...actividad(id, '2026-03-10', { thumbUrl: 'https://blob/1.webp', alt: 'Portada' }),
+    miniaturas: [1, 2, 3, 4, 5].map((n) => ({ thumbUrl: `https://blob/${n}.webp`, alt: '' })),
+  });
+  const render = (actividades: ActividadResumen[]) =>
+    container.renderToString(SerieTabs, { props: { serie: { ...serie([2026]), anios: [{ anio: 2026, actividades }] } } });
+
+  it('shows up to four photos when the year has a single activity', async () => {
+    const html = await render([conFotos(1)]);
+    expect([...html.matchAll(/<img[^>]*src="https:\/\/blob\/(\d)/g)].map((m) => m[1])).toEqual(['1', '2', '3', '4']);
+  });
+
+  it('shows only the cover when the year has several activities', async () => {
+    expect((await render([conFotos(1), conFotos(2)])).match(/<img/g)).toHaveLength(2);
   });
 });
 

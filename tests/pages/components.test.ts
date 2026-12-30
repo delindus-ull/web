@@ -1,10 +1,12 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
 import AvisosBanner from '../../src/components/AvisosBanner.astro';
+import ContactoDatos from '../../src/components/ContactoDatos.astro';
 import ExternalLink from '../../src/components/ExternalLink.astro';
 import GradoCard from '../../src/components/GradoCard.astro';
 import Paragraphs from '../../src/components/Paragraphs.astro';
 import type { Grado } from '../../src/db/repo/grados';
+import { seedData } from '../../src/db/seed-data';
 
 let container: AstroContainer;
 beforeAll(async () => {
@@ -19,6 +21,13 @@ const grado = (n: number): Grado => ({
   descripcion: 'Descripción',
   enlaces: Array.from({ length: n }, (_, i) => ({ texto: `Enlace ${i + 1}`, url: `https://example.com/${i + 1}` })),
   orden: 0,
+});
+
+describe('ContactoDatos', () => {
+  it('lists the email after Instagram, as a mailto link with a copy button', async () => {
+    const html = await container.renderToString(ContactoDatos, { props: { contacto: seedData.sections.contacto } });
+    expect(html).toMatch(/Instagram<\/dt>[\s\S]*Correo<\/dt>[\s\S]*href="mailto:delindus@ull\.edu\.es"[\s\S]*data-copiar="delindus@ull\.edu\.es"[\s\S]*Formulario<\/dt>/);
+  });
 });
 
 describe('AvisosBanner', () => {

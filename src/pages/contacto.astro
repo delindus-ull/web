@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactoDatos from '../components/ContactoDatos.astro';
-import CorreoGrande from '../components/CorreoGrande.astro';
 import { getDb } from '../db/client';
 import { getSection } from '../db/repo/sections';
 
@@ -17,7 +16,6 @@ const c = await getSection(getDb(), 'contacto');
   <section class="intro on-azul">
     <div class="wrap">
       <h1 class="big">Contacto</h1>
-      {c && <CorreoGrande email={c.email} />}
     </div>
   </section>
   <section class="stratum on-light" style="--prev: var(--azul)">
