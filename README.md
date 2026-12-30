@@ -39,7 +39,7 @@ La web empieza sin series: la de las Jornadas hay que crearla una vez.
 
 1. Entra en Actividades y pulsa "Nueva actividad".
 2. Pon el título y la fecha.
-3. En el campo Serie, elige "Nueva serie…", escribe el nombre (por ejemplo, "Jornadas de Ingeniería Industrial") y pulsa "Crear serie". También se puede crear antes desde Series, en "Nueva serie".
+3. En el campo Serie, elige "Nueva serie…", escribe el nombre (por ejemplo, "Jornadas de Ingeniería Industrial") y pulsa "Crear serie". También se puede crear antes desde Series, con el botón "Nueva serie".
 4. Guarda, sube las fotos si las hay y pulsa Publicar.
 
 **Los años siguientes**

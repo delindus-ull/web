@@ -1,0 +1,17 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import SerieForm from '../../../components/admin/SerieForm';
+import { getDb } from '../../../db/client';
+import { listSeries } from '../../../db/repo/series';
+
+const { id } = Astro.params;
+const nueva = id === 'nueva';
+const row = nueva ? undefined : (await listSeries(getDb())).find((s) => String(s.id) === id);
+if (!nueva && !row) return new Response(null, { status: 404 });
+const serie = row && { id: row.id, titulo: row.titulo, descripcion: row.descripcion ?? '' };
+---
+
+<AdminLayout title={serie ? serie.titulo : 'Nueva serie'}>
+  <p><a href="/admin/series">← Todas las series</a></p>
+  <SerieForm client:load serie={serie} />
+</AdminLayout>

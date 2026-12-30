@@ -1,0 +1,16 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { getDb } from '../../../db/client';
+import { listSeries } from '../../../db/repo/series';
+
+const series = await listSeries(getDb());
+---
+
+<AdminLayout title="Series">
+  <p>Una serie agrupa actividades que se repiten, como unas jornadas anuales. En la web salen con una pestaña por año.</p>
+  <a class="b b-primario nuevo" href="/admin/series/nueva">Nueva serie</a>
+  {series.length === 0 && <p>Todavía no hay series.</p>}
+  <ul class="lista">
+    {series.map((s) => <li class="fila"><a href={`/admin/series/${s.id}`}>{s.titulo}</a></li>)}
+  </ul>
+</AdminLayout>
