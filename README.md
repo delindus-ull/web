@@ -130,6 +130,11 @@ pnpm dev
 
 Las migraciones están en `drizzle/`. `pnpm db:migrate` las aplica a la base que indique `DATABASE_URL`, y `pnpm db:seed` carga el contenido inicial solo donde falte.
 
+En producción se aplican solas: Vercel ejecuta `vercel-build`, que al desplegar `main` lanza `pnpm db:migrate` después de compilar y antes de publicar. Si la migración falla, el despliegue se cancela y sigue la versión anterior.
+
+- Mientras se publica, la versión anterior sigue funcionando con la base ya migrada. Una migración que borre o renombre columnas necesita dos despliegues: primero el código que deja de usarlas y después la migración.
+- Las vistas previas usan la base de producción y no migran: si una PR añade columnas, las páginas que las usan fallan en su vista previa hasta fusionarla.
+
 **No vuelvas a ejecutar `pnpm db:seed` en producción** después de la primera carga. El seed busca los grados por su dirección (`gim`, `gieia`): si se ha borrado un grado o se le ha cambiado la dirección, lo vuelve a crear con el contenido inicial. `pnpm db:migrate` sí se puede repetir.
 
 ### Despliegue
@@ -137,7 +142,11 @@ Las migraciones están en `drizzle/`. `pnpm db:migrate` las aplica a la base que
 1. Importa el repositorio en Vercel con el nombre de proyecto `delindus`.
 2. En Storage, crea la base de datos Neon y un Blob store y enlázalos al proyecto.
 3. Añade el resto de variables de entorno.
-4. Para migrar y cargar datos en producción la primera vez: `pnpm dlx vercel env pull .env.production.local` y luego `pnpm exec tsx --env-file=.env.production.local scripts/migrate.ts && pnpm exec tsx --env-file=.env.production.local scripts/seed.ts`. En despliegues posteriores, solo la migración si hay migraciones nuevas.
+4. Despliega: las tablas se crean solas. Para cargar el contenido inicial, solo la primera vez, copia la dirección de conexión desde Neon (Storage → Open in Neon) y pégala cuando la pida este comando de zsh. `DATABASE_URL` es secreta en Vercel y no se puede descargar con `vercel env pull`.
+
+   ```zsh
+   read -s "DATABASE_URL?Dirección: " && export DATABASE_URL && pnpm db:seed; unset DATABASE_URL
+   ```
 
 ### Caché
 
