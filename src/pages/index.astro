@@ -30,13 +30,25 @@ const prev = (capa: number) => capas[capa - 1];
 const iGrados = 1 + (hayNuevos ? 1 : 0);
 const iActividades = iGrados + grados.length;
 const iUnete = iActividades + (actividades.length ? 1 : 0);
+
+const base = Astro.site ?? Astro.url;
+const organizacion = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'DELINDUS',
+  alternateName: 'Delegación de Estudiantes de Ingenierías Industriales de la Universidad de La Laguna',
+  url: new URL('/', base).href,
+  logo: new URL('/og.png', base).href,
+  ...(contacto && { email: contacto.email, address: contacto.direccion, sameAs: [contacto.instagramUrl] }),
+}).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout
-  title="DELINDUS · Delegación de Estudiantes de Ingenierías Industriales"
+  title="DELINDUS · Delegación de Estudiantes de Ingenierías Industriales ULL"
   description="Delegación de Estudiantes de Ingenierías Industriales de la Universidad de La Laguna."
 >
   <Fragment set:html={`<style>:root{--pie-prev:var(--${capas.at(-1)})}</style>`} />
+  <script is:inline type="application/ld+json" set:html={organizacion} />
   <AvisosBanner avisos={avisosVigentes(avisos ?? [])} />
   <Hero grados={grados} />
   {hayNuevos && <NuevosAlumnos nuevos={nuevos!} prev={prev(1)} />}
