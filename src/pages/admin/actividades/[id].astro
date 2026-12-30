@@ -21,7 +21,7 @@ const actividad = row && {
   serieId: row.serieId,
   publicada: row.publicada,
   portadaFotoId: row.portadaFotoId,
-  fotos: row.fotos.map(({ id, blobUrl, thumbUrl, ancho, alto, alt }) => ({ id, blobUrl, thumbUrl, ancho, alto, alt })),
+  fotos: row.fotos.map(({ id, blobUrl, thumbUrl, ancho, alto, alt, encuadre }) => ({ id, blobUrl, thumbUrl, ancho, alto, alt, encuadre })),
 };
 const series = (await listSeries(db)).map(({ id, titulo }) => ({ id, titulo }));
 const used = await usedBytes(db);

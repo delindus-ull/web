@@ -44,5 +44,6 @@ export const fotos = pgTable('fotos', {
   alto: integer('alto').notNull(),
   bytes: integer('bytes').notNull(),
   alt: text('alt').notNull().default(''),
+  encuadre: integer('encuadre').notNull().default(50),
   orden: integer('orden').notNull(),
 });

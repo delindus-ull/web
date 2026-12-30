@@ -1,9 +1,11 @@
 import { actions } from 'astro:actions';
+import type { TargetedEvent } from 'preact';
 import { useEffect, useRef, useState, type Dispatch, type StateUpdater } from 'preact/hooks';
+import { ejeRecorte, posicion } from '../../lib/encuadre';
 import { Campo } from './form';
 import SaveStatus, { type Estado } from './SaveStatus';
 
-export type Foto = { id: number; blobUrl: string; thumbUrl: string; ancho: number; alto: number; alt: string };
+export type Foto = { id: number; blobUrl: string; thumbUrl: string; ancho: number; alto: number; alt: string; encuadre: number };
 
 type Props = {
   actividadId: number;
@@ -17,10 +19,29 @@ type Props = {
 
 const FALLO: Estado = { tipo: 'error', mensaje: 'No se ha podido guardar. Inténtalo de nuevo.' };
 
+function Recorte({ foto, onMover, onGuardar }: { foto: Foto; onMover: (n: number) => void; onGuardar: (n: number) => void }) {
+  const eje = ejeRecorte(foto.ancho, foto.alto);
+  if (!eje) return <p class="ayuda">En el listado se ve entera.</p>;
+  return (
+    <Campo
+      label="Recorte en el listado"
+      ayuda={eje === 'horizontal' ? 'Mueve la barra para ver más a la izquierda o a la derecha.' : 'Mueve la barra para ver más arriba o más abajo.'}
+      type="range"
+      min={0}
+      max={100}
+      step={5}
+      value={String(foto.encuadre)}
+      onValue={(v) => onMover(Number(v))}
+      onChange={(e: TargetedEvent<HTMLInputElement>) => onGuardar(Number(e.currentTarget.value))}
+    />
+  );
+}
+
 export default function FotoList({ actividadId, titulo, fotos, setFotos, portadaId, setPortadaId, onBorrada }: Props) {
   const [estado, setEstado] = useState<Estado>({ tipo: 'inicial' });
   const [alts, setAlts] = useState<Record<number, string>>({});
   const foco = useRef<string | null>(null);
+  const cola = useRef(Promise.resolve());
   const ocupado = estado.tipo === 'guardando';
   const portada = fotos.find((f) => f.id === portadaId) ?? fotos[0];
 
@@ -56,6 +77,13 @@ export default function FotoList({ actividadId, titulo, fotos, setFotos, portada
     if (await ejecutar(() => actions.updateFotoAlt({ id: f.id, alt }))) setFotos((prev) => prev.map((x) => (x.id === f.id ? { ...x, alt } : x)));
   };
 
+  // En cola: con el teclado cada paso guarda, y debe quedar el último.
+  const guardarEncuadre = (id: number, encuadre: number) => {
+    cola.current = cola.current.then(async () => {
+      await ejecutar(() => actions.setEncuadre({ id, encuadre }));
+    });
+  };
+
   const usarPortada = async (f: Foto) => {
     if (!(await ejecutar(() => actions.setPortada({ actividadId, fotoId: f.id })))) return;
     foco.current = `[data-id="${f.id}"] .es-portada`;
@@ -80,7 +108,10 @@ export default function FotoList({ actividadId, titulo, fotos, setFotos, portada
       <ol class="fotos">
         {fotos.map((f, i) => (
           <li key={f.id} data-pos={i} data-id={f.id} class="foto">
-            <img src={f.thumbUrl} alt={f.alt || titulo} width={f.ancho} height={f.alto} loading="lazy" />
+            <div>
+              <img src={f.thumbUrl} alt={f.alt || titulo} width={f.ancho} height={f.alto} style={posicion(f.encuadre)} loading="lazy" />
+              <Recorte foto={f} onMover={(encuadre) => setFotos((prev) => prev.map((x) => (x.id === f.id ? { ...x, encuadre } : x)))} onGuardar={(encuadre) => guardarEncuadre(f.id, encuadre)} />
+            </div>
             <div>
               <p class="foto-n">
                 Foto {i + 1}

@@ -8,7 +8,7 @@ import { uniqueSlug } from './slugs';
 
 export type Actividad = typeof actividades.$inferSelect;
 export type Foto = typeof fotos.$inferSelect;
-export type Portada = { thumbUrl: string; alt: string };
+export type Portada = Pick<Foto, 'thumbUrl' | 'alt' | 'encuadre'>;
 export type ActividadResumen = {
   id: number;
   slug: string;
@@ -33,7 +33,7 @@ type ConPortada = Actividad & Pick<ActividadResumen, 'portada' | 'miniaturas'>;
 function portadaPrimero(portadaFotoId: number | null, fs: Foto[]): Portada[] {
   return [...fs]
     .sort((a, b) => Number(b.id === portadaFotoId) - Number(a.id === portadaFotoId) || a.orden - b.orden)
-    .map((f) => ({ thumbUrl: f.thumbUrl, alt: f.alt }));
+    .map((f) => ({ thumbUrl: f.thumbUrl, alt: f.alt, encuadre: f.encuadre }));
 }
 
 async function conPortada(db: Db, rows: Actividad[]): Promise<ConPortada[]> {
@@ -144,6 +144,11 @@ export async function addFoto(db: Db, actividadId: number, input: FotoInput): Pr
 
 export async function updateFotoAlt(db: Db, id: number, alt: string): Promise<void> {
   const rows = await db.update(fotos).set({ alt: alt.trim() }).where(eq(fotos.id, id)).returning({ id: fotos.id });
+  if (rows.length === 0) throw new Error('La foto no existe');
+}
+
+export async function setEncuadre(db: Db, id: number, encuadre: number): Promise<void> {
+  const rows = await db.update(fotos).set({ encuadre }).where(eq(fotos.id, id)).returning({ id: fotos.id });
   if (rows.length === 0) throw new Error('La foto no existe');
 }
 

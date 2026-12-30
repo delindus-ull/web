@@ -212,6 +212,13 @@ const actual = (href: string) => path === href || path.startsWith(`${href}/`);
     background: var(--blanco);
     color: var(--negro);
   }
+  .admin input[type='range'] {
+    padding: 0;
+    border: 0;
+    background: none;
+    accent-color: var(--azul);
+    cursor: pointer;
+  }
   .admin textarea {
     resize: vertical;
   }
@@ -510,7 +517,7 @@ const actual = (href: string) => path === href || path.startsWith(`${href}/`);
   }
   @media (min-width: 600px) {
     .admin .foto {
-      grid-template-columns: 200px 1fr;
+      grid-template-columns: 280px 1fr;
       align-items: start;
     }
   }

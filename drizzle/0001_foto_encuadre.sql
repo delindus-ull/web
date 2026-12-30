@@ -1,0 +1,1 @@
+ALTER TABLE "fotos" ADD COLUMN "encuadre" integer DEFAULT 50 NOT NULL;
