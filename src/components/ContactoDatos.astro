@@ -9,6 +9,7 @@ interface Props {
 }
 
 const { contacto: c, completo = false } = Astro.props;
+const [usuario, dominio] = c.email.split('@');
 ---
 
 <div class="contacto-datos">
@@ -26,6 +27,21 @@ const { contacto: c, completo = false } = Astro.props;
       <dd><ExternalLink href={c.instagramUrl}>{sinEsquema(c.instagramUrl)}</ExternalLink></dd>
     </div>
     <div>
+      <dt>Correo</dt>
+      <dd class="correo">
+        <span>
+          <a href={`mailto:${c.email}`}>{usuario}@<wbr />{dominio}</a>
+          <button type="button" aria-label="Copiar el correo" title="Copiar el correo" data-copiar={c.email}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path class="hojas" d="M9 9h11v11H9zM5 15H4V4h11v1"></path>
+              <path class="hecho" d="M4 12l6 6L20 6"></path>
+            </svg>
+          </button>
+        </span>
+        <span role="status" data-aviso></span>
+      </dd>
+    </div>
+    <div class="formulario">
       <dt>Formulario</dt>
       <dd><ExternalLink href={c.formContactoUrl}>Escríbenos por el formulario de contacto</ExternalLink></dd>
     </div>
@@ -47,6 +63,28 @@ const { contacto: c, completo = false } = Astro.props;
   }
 </div>
 
+<script>
+  for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-copiar]')) {
+    const aviso = boton.closest('dd')!.querySelector('[data-aviso]')!;
+    let reloj: number | undefined;
+    boton.addEventListener('click', async () => {
+      let copiado = true;
+      try {
+        await navigator.clipboard.writeText(boton.dataset.copiar!);
+      } catch {
+        copiado = false;
+      }
+      boton.toggleAttribute('data-copiado', copiado);
+      aviso.textContent = copiado ? 'Copiado' : 'No se ha podido copiar';
+      clearTimeout(reloj);
+      reloj = window.setTimeout(() => {
+        boton.removeAttribute('data-copiado');
+        aviso.textContent = '';
+      }, 2000);
+    });
+  }
+</script>
+
 <style>
   .datos {
     display: grid;
@@ -65,6 +103,47 @@ const { contacto: c, completo = false } = Astro.props;
     padding-block: 10px;
     margin-block: -10px;
   }
+  .correo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--espacio-1);
+  }
+  .correo > span:first-child {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .correo a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--tactil);
+    height: var(--tactil);
+    margin-block: -10px;
+    border: 0;
+    border-radius: var(--radio);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  button svg {
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    transition: background 0.2s;
+  }
+  button:hover svg {
+    background: var(--oro);
+  }
+  button:not([data-copiado]) .hecho,
+  button[data-copiado] .hojas {
+    display: none;
+  }
   .mas {
     margin-top: 28px;
     font-weight: var(--peso-medio);
@@ -72,6 +151,9 @@ const { contacto: c, completo = false } = Astro.props;
   @media (min-width: 600px) {
     .datos {
       grid-template-columns: 1fr 1fr;
+    }
+    .formulario {
+      grid-area: 2 / 2;
     }
     .full {
       grid-column: 1 / -1;
