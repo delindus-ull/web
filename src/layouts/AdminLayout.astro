@@ -515,6 +515,39 @@ const actual = (href: string) => path === href || path.startsWith(`${href}/`);
   .admin .foto-miembro .b {
     justify-self: start;
   }
+  .admin .recorte {
+    width: min(100% - 2 * var(--m), 440px);
+    max-height: calc(100% - 2 * var(--m));
+    margin: auto;
+    padding: var(--espacio-2) var(--espacio-2) 0;
+    border: 2px solid var(--negro);
+    overflow-y: auto;
+  }
+  .admin .recorte::backdrop {
+    background: rgb(0 0 0 / 0.7);
+  }
+  .admin .recorte h2 {
+    margin-top: 0;
+  }
+  .admin .recorte .campo {
+    gap: 4px;
+    margin-block: var(--espacio-1);
+  }
+  .admin .recorte .acciones-item {
+    position: sticky;
+    bottom: 0;
+    padding-block: var(--espacio-2);
+    background: var(--blanco);
+  }
+  .admin .recorte canvas {
+    display: block;
+    width: min(100%, 40vh);
+    aspect-ratio: 1;
+    margin-inline: auto;
+    background: var(--azul-claro);
+    cursor: move;
+    touch-action: none;
+  }
   @media (min-width: 600px) {
     .admin .foto {
       grid-template-columns: 280px 1fr;
