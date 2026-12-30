@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env node_modules/astro/bin/astro.mjs dev",
     "build": "astro build",
+    "vercel-build": "astro build && if [ \"$VERCEL_ENV\" = production ]; then pnpm db:migrate; fi",
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest run",
