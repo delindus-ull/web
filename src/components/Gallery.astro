@@ -1,5 +1,6 @@
 ---
 import type { Foto } from '../db/repo/actividades';
+import { posicion } from '../lib/encuadre';
 import Flecha from './Flecha.astro';
 
 interface Props {
@@ -11,17 +12,39 @@ const { fotos, titulo } = Astro.props;
 const alt = (f: Foto, i: number) => f.alt.trim() || `Foto ${i + 1} de ${titulo}`;
 ---
 
-<ul class="galeria" data-galeria>
+<div class="carrusel">
+  <ul class="pista" data-galeria>
+    {
+      fotos.map((f, i) => (
+        <li id={`foto-${i + 1}`}>
+          <a href={f.blobUrl} data-ancho={f.ancho} data-alto={f.alto}>
+            <img src={f.blobUrl} alt={alt(f, i)} width={f.ancho} height={f.alto} loading={i === 0 ? 'eager' : 'lazy'} />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
   {
-    fotos.map((f, i) => (
-      <li>
-        <a href={f.blobUrl} data-ancho={f.ancho} data-alto={f.alto}>
-          <img src={f.thumbUrl} alt={alt(f, i)} width={f.ancho} height={f.alto} loading="lazy" />
-        </a>
-      </li>
-    ))
+    fotos.length > 1 && (
+      <>
+        <div class="barra">
+          <button type="button" class="ctl" data-ir="-1" aria-label="Foto anterior"><span class="atras"><Flecha /></span></button>
+          <p aria-live="polite" data-posicion>Foto 1 de {fotos.length}</p>
+          <button type="button" class="ctl" data-ir="1" aria-label="Foto siguiente"><Flecha /></button>
+        </div>
+        <ul class="miniaturas" data-miniaturas>
+          {fotos.map((f, i) => (
+            <li>
+              <a href={`#foto-${i + 1}`} aria-label={`Ver la foto ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}>
+                <img src={f.thumbUrl} alt="" width={f.ancho} height={f.alto} style={posicion(f.encuadre)} loading="lazy" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
   }
-</ul>
+</div>
 
 <dialog class="lightbox on-negro" aria-label={`Fotos de ${titulo}`}>
   <div class="barra">
@@ -43,7 +66,42 @@ const alt = (f: Foto, i: number) => f.alt.trim() || `Foto ${i + 1} de ${titulo}`
     const foto = dialog.querySelector<HTMLImageElement>('[data-foto]')!;
     const contador = dialog.querySelector<HTMLElement>('[data-contador]')!;
     let actual = 0;
-    let origen: HTMLElement | null = null;
+
+    const tira = document.querySelector<HTMLElement>('[data-miniaturas]');
+    const miniaturas = [...(tira?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
+    const posicion = document.querySelector<HTMLElement>('[data-posicion]');
+    let visible = 0;
+    let reloj: number | undefined;
+
+    const marcar = (i: number) => {
+      visible = i;
+      enlaces.forEach((a, k) => (a.tabIndex = k === i ? 0 : -1));
+      if (!tira || !posicion) return;
+      const texto = `Foto ${i + 1} de ${enlaces.length}`;
+      if (posicion.textContent !== texto) posicion.textContent = texto;
+      miniaturas.forEach((m, k) => (k === i ? m.setAttribute('aria-current', 'true') : m.removeAttribute('aria-current')));
+      const m = miniaturas[i];
+      tira.scrollTo({ left: m.offsetLeft - (tira.clientWidth - m.offsetWidth) / 2 });
+    };
+    const ir = (n: number) => {
+      const i = (n + enlaces.length) % enlaces.length;
+      lista.scrollTo({ left: i * lista.clientWidth, behavior: Math.abs(i - visible) > 1 ? 'instant' : 'auto' });
+      marcar(i);
+    };
+    marcar(0);
+
+    // Espera a que pare: a mitad de la animación la posición aún no es la de destino.
+    lista.addEventListener('scroll', () => {
+      clearTimeout(reloj);
+      reloj = window.setTimeout(() => marcar(Math.round(lista.scrollLeft / lista.clientWidth)), 100);
+    });
+    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-ir]')) b.addEventListener('click', () => ir(visible + Number(b.dataset.ir)));
+    tira?.addEventListener('click', (e) => {
+      const i = miniaturas.indexOf((e.target as Element).closest('a')!);
+      if (i < 0) return;
+      e.preventDefault();
+      ir(i);
+    });
 
     const mostrar = (i: number) => {
       actual = (i + enlaces.length) % enlaces.length;
@@ -59,7 +117,6 @@ const alt = (f: Foto, i: number) => f.alt.trim() || `Foto ${i + 1} de ${titulo}`
       const a = (e.target as Element).closest('a');
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
-      origen = a;
       mostrar(enlaces.indexOf(a));
       dialog.showModal();
     });
@@ -74,22 +131,69 @@ const alt = (f: Foto, i: number) => f.alt.trim() || `Foto ${i + 1} de ${titulo}`
     });
     dialog.addEventListener('close', () => {
       foto.removeAttribute('src');
-      origen?.focus();
+      ir(actual);
+      enlaces[actual].focus({ preventScroll: true });
     });
   }
 </script>
 
 <style>
-  .galeria {
-    list-style: none;
+  .carrusel {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espacio-2);
+  }
+  .pista,
+  .miniaturas {
+    position: relative;
+    display: flex;
+    list-style: none;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+  }
+  .pista {
+    width: 100%;
+    aspect-ratio: 1;
+    max-height: 75vh;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .pista li {
+    position: relative;
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .pista a {
+    position: absolute;
+    inset: 0;
+  }
+  .pista img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .pista a:focus-visible {
+    outline-offset: calc(var(--foco) * -1);
+  }
+  .miniaturas {
     gap: var(--espacio-1);
   }
-  .galeria a {
-    display: block;
+  .miniaturas li {
+    flex: 0 0 112px;
   }
-  .galeria img {
+  .miniaturas a {
+    display: block;
+    border: 3px solid transparent;
+  }
+  .miniaturas a[aria-current] {
+    border-color: var(--azul-luz);
+  }
+  .miniaturas a:focus-visible {
+    outline-color: var(--blanco);
+    outline-offset: calc(var(--foco) * -1);
+  }
+  .miniaturas img {
     width: 100%;
     height: auto;
     aspect-ratio: 4 / 3;
@@ -97,8 +201,13 @@ const alt = (f: Foto, i: number) => f.alt.trim() || `Foto ${i + 1} de ${titulo}`
     background: var(--roca);
     transition: opacity 0.2s;
   }
-  .galeria a:hover img {
-    opacity: 0.85;
+  .miniaturas a:not([aria-current]):not(:hover) img {
+    opacity: 0.6;
+  }
+  @media (min-width: 900px) {
+    .pista {
+      aspect-ratio: 3 / 2;
+    }
   }
   .lightbox {
     width: 100%;

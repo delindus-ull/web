@@ -51,8 +51,8 @@ describe('SerieTabs', () => {
 
 describe('SerieTabs photos', () => {
   const conFotos = (id: number): ActividadResumen => ({
-    ...actividad(id, '2026-03-10', { thumbUrl: 'https://blob/1.webp', alt: 'Portada' }),
-    miniaturas: [1, 2, 3, 4, 5].map((n) => ({ thumbUrl: `https://blob/${n}.webp`, alt: '' })),
+    ...actividad(id, '2026-03-10', { thumbUrl: 'https://blob/1.webp', alt: 'Portada', encuadre: 50 }),
+    miniaturas: [1, 2, 3, 4, 5].map((n) => ({ thumbUrl: `https://blob/${n}.webp`, alt: '', encuadre: 50 })),
   });
   const render = (actividades: ActividadResumen[]) =>
     container.renderToString(SerieTabs, { props: { serie: { ...serie([2026]), anios: [{ anio: 2026, actividades }] } } });
@@ -78,9 +78,9 @@ describe('ActividadCard', () => {
 
   it('shows the portada thumbnail with its alt', async () => {
     const html = await container.renderToString(ActividadCard, {
-      props: { actividad: actividad(1, '2026-03-10', { thumbUrl: 'https://blob/t.webp', alt: 'Foto de grupo' }) },
+      props: { actividad: actividad(1, '2026-03-10', { thumbUrl: 'https://blob/t.webp', alt: 'Foto de grupo', encuadre: 20 }) },
     });
-    expect(html).toMatch(/<img[^>]*src="https:\/\/blob\/t.webp"[^>]*alt="Foto de grupo"/);
+    expect(html).toMatch(/<img[^>]*src="https:\/\/blob\/t.webp"[^>]*alt="Foto de grupo"[^>]*style="object-position: 20% 20%/);
   });
 });
 
@@ -94,16 +94,25 @@ describe('Gallery', () => {
     alto: 1200,
     bytes: 1000,
     alt,
+    encuadre: 50,
     orden: id,
   });
 
-  it('renders lazy thumbnails with size and alt, linking to the full photo', async () => {
+  it('renders a carousel of full photos with a thumbnail for each', async () => {
     const html = await container.renderToString(Gallery, { props: { fotos: [foto(1, 'Entrega de premios'), foto(2, '')], titulo: 'Hackathon' } });
-    expect(html.match(/<img[^>]*loading="lazy"/g)).toHaveLength(2);
+    expect(html).toMatch(/<img[^>]*src="https:\/\/blob\/1\.webp"[^>]*loading="eager"/);
+    expect(html).toMatch(/<img[^>]*src="https:\/\/blob\/2\.webp"[^>]*loading="lazy"/);
+    expect(html).toMatch(/href="#foto-2"[^>]*>\s*<img[^>]*src="https:\/\/blob\/2-t\.webp"/);
     expect(html).toMatch(/<img[^>]*width="1600"[^>]*height="1200"/);
     expect(html).toContain('alt="Entrega de premios"');
     expect(html).toContain('alt="Foto 2 de Hackathon"');
     expect(html).toContain('href="https://blob/1.webp"');
     expect(html).toContain('<dialog');
+  });
+
+  it('has no carousel controls with a single photo', async () => {
+    const html = await container.renderToString(Gallery, { props: { fotos: [foto(1, '')], titulo: 'Hackathon' } });
+    expect(html).not.toContain('data-ir');
+    expect(html).not.toContain('href="#foto-1"');
   });
 });

@@ -1,6 +1,7 @@
 ---
 import type { ActividadResumen } from '../db/repo/actividades';
 import { fechaLarga } from '../lib/dates';
+import { posicion } from '../lib/encuadre';
 
 interface Props {
   actividad: ActividadResumen;
@@ -16,8 +17,8 @@ const extra = tira ? a.miniaturas.slice(1, 4) : [];
   {
     a.portada ? (
       <div class="tira">
-        <img class="ph" src={a.portada.thumbUrl} alt={a.portada.alt} loading="lazy" />
-        {extra.map((f) => <img class="ph extra" src={f.thumbUrl} alt="" loading="lazy" />)}
+        <img class="ph" src={a.portada.thumbUrl} alt={a.portada.alt} style={posicion(a.portada.encuadre)} loading="lazy" />
+        {extra.map((f) => <img class="ph extra" src={f.thumbUrl} alt="" style={posicion(f.encuadre)} loading="lazy" />)}
       </div>
     ) : (
       <div class="ph">

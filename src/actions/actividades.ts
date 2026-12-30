@@ -28,6 +28,7 @@ const fotoInput = z
     }
   });
 const altInput = z.object({ id, alt: z.string().max(300) });
+const encuadreInput = z.object({ id, encuadre: z.number().int().min(0).max(100) });
 const reorderInput = z.object({ actividadId: id, ids: z.array(id) });
 const portadaInput = z.object({ actividadId: id, fotoId: id });
 const serieUpdate = serieInputSchema.extend({ id });
@@ -85,6 +86,13 @@ export async function updateFotoAlt(input: z.input<typeof altInput>, ctx: Ctx, d
   requireAdmin(ctx.locals);
   const { id, alt } = parse(altInput, input);
   await repo.updateFotoAlt(db, id, alt);
+  return { ok: true as const };
+}
+
+export async function setEncuadre(input: z.input<typeof encuadreInput>, ctx: Ctx, db: Db = getDb()) {
+  requireAdmin(ctx.locals);
+  const { id, encuadre } = parse(encuadreInput, input);
+  await repo.setEncuadre(db, id, encuadre);
   return { ok: true as const };
 }
 

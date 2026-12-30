@@ -116,6 +116,16 @@ describe('actions de actividades', () => {
     log.mockRestore();
   });
 
+  it('setEncuadre guarda el recorte y rechaza valores fuera de 0-100', async () => {
+    const { id } = await h.createActividad(act, admin, db);
+    const { foto: f } = await h.addFoto(foto(id, 'a'), admin, db);
+    expect(f.encuadre).toBe(50);
+    await h.setEncuadre({ id: f.id, encuadre: 0 }, admin, db);
+    expect((await getActividad(db, id))?.portada?.encuadre).toBe(0);
+    await expect(h.setEncuadre({ id: f.id, encuadre: 101 }, admin, db)).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    await expect(h.setEncuadre({ id: f.id, encuadre: 10 }, anon, db)).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+  });
+
   it('alt, orden y portada', async () => {
     const { id } = await h.createActividad(act, admin, db);
     const { foto: a } = await h.addFoto(foto(id, 'a'), admin, db);

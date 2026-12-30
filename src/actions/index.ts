@@ -13,6 +13,7 @@ export const server = {
   deleteActividad: defineAction({ accept: 'json', handler: a.deleteActividad }),
   addFoto: defineAction({ accept: 'json', handler: a.addFoto }),
   updateFotoAlt: defineAction({ accept: 'json', handler: a.updateFotoAlt }),
+  setEncuadre: defineAction({ accept: 'json', handler: a.setEncuadre }),
   reorderFotos: defineAction({ accept: 'json', handler: a.reorderFotos }),
   setPortada: defineAction({ accept: 'json', handler: a.setPortada }),
   deleteFoto: defineAction({ accept: 'json', handler: a.deleteFoto }),

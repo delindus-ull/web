@@ -26,6 +26,7 @@ Los cambios aparecen en la web en menos de un minuto. Si no lo ves, recarga la p
 
 - Se suben desde el formulario de la actividad. Se convierten solas a WebP, o a JPEG si el navegador del móvil no sabe generar WebP (iPhone). Cada fichero de origen puede pesar hasta 15 MB.
 - Si una foto falla (por ejemplo un formato que el navegador no abre), solo falla esa y el resto sigue.
+- **Recorte**: en el listado de actividades las fotos salen recortadas. En cada foto, la barra "Recorte en el listado" elige qué parte se ve; se guarda sola. Dentro de la actividad se ven enteras.
 - Si se borra la foto de portada, la actividad usa la primera foto o una imagen genérica.
 - **Espacio**: el panel avisa al llegar al 80 % del espacio y bloquea las subidas al 100 %. Si se llena, borra fotos de actividades antiguas y vuelve a intentarlo. El límite se cambia con `BLOB_QUOTA_BYTES`.
 - **Consentimiento**: pide permiso a las personas que salen en cada foto antes de publicarla (lo mejor es pedirlo al inscribirse en el evento).
