@@ -6,16 +6,17 @@ import Paragraphs from '../components/Paragraphs.astro';
 import { getDb } from '../db/client';
 import { getGradoBySlug } from '../db/repo/grados';
 import type { Enlace } from '../lib/schemas';
+import { toParagraphs } from '../lib/text';
 
 const grado = await getGradoBySlug(getDb(), Astro.params.grado!);
 if (!grado) return new Response(null, { status: 404 });
 const enlaces = grado.enlaces as Enlace[];
 ---
 
-<BaseLayout title={`${grado.siglas} · DELINDUS`} description={grado.nombre}>
+<BaseLayout title={`${grado.nombre} (${grado.siglas}) ULL · DELINDUS`} description={toParagraphs(grado.descripcion)[0]}>
   <section class="intro on-azul">
     <div class="wrap">
-      <h1><b>{grado.siglas}</b>{grado.nombre}</h1>
+      <h1><b>{grado.siglas}</b> {grado.nombre}</h1>
       <div class="desc"><Paragraphs text={grado.descripcion} /></div>
     </div>
   </section>

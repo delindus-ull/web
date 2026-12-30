@@ -10,7 +10,7 @@ const actividad = await getActividadPublica(getDb(), Astro.params.slug!);
 if (!actividad) return new Response(null, { status: 404 });
 ---
 
-<BaseLayout title={`${actividad.titulo} · DELINDUS`} description={actividad.resumen}>
+<BaseLayout title={`${actividad.titulo} · DELINDUS ULL`} description={actividad.resumen} image={actividad.portada?.thumbUrl}>
   <section class="intro on-azul">
     <div class="wrap">
       <a class="volver" href="/actividades">Todas las actividades</a>

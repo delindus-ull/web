@@ -12,7 +12,7 @@ const superficie = (i: number) => (i % 2 === 0 ? 'on-negro' : 'on-light');
 const prev = (i: number) => (i === 0 ? 'azul' : capa(i - 1));
 ---
 
-<BaseLayout title="Actividades · DELINDUS" description="Actividades y eventos organizados por la Delegación de Estudiantes de Ingenierías Industriales de la ULL.">
+<BaseLayout title="Actividades · DELINDUS ULL" description="Actividades y eventos organizados por la Delegación de Estudiantes de Ingenierías Industriales de la ULL.">
   <Fragment set:html={`<style>:root{--pie-prev:var(--${bandas > 0 ? capa(bandas - 1) : 'negro'})}</style>`} />
   <section class="intro on-azul">
     <div class="wrap">
