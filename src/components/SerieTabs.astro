@@ -45,7 +45,7 @@ const id = (tipo: string, anio: number) => `${tipo}-${serie.slug}-${anio}`;
         hidden={i > 0}
       >
         {actividades.map((a) => (
-          <ActividadCard actividad={a} />
+          <ActividadCard actividad={a} tira={actividades.length === 1} />
         ))}
       </div>
     ))

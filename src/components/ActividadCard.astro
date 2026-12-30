@@ -4,15 +4,21 @@ import { fechaLarga } from '../lib/dates';
 
 interface Props {
   actividad: ActividadResumen;
+  tira?: boolean;
 }
 
-const { actividad: a } = Astro.props;
+const { actividad: a, tira = false } = Astro.props;
+// En --ancho-max caben 4 columnas de 300px.
+const extra = tira ? a.miniaturas.slice(1, 4) : [];
 ---
 
-<a class="card" href={`/actividades/${a.slug}`}>
+<a class:list={['card', { ancha: extra.length > 0 }]} href={`/actividades/${a.slug}`}>
   {
     a.portada ? (
-      <img class="ph" src={a.portada.thumbUrl} alt={a.portada.alt} loading="lazy" />
+      <div class="tira">
+        <img class="ph" src={a.portada.thumbUrl} alt={a.portada.alt} loading="lazy" />
+        {extra.map((f) => <img class="ph extra" src={f.thumbUrl} alt="" loading="lazy" />)}
+      </div>
     ) : (
       <div class="ph">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -39,6 +45,25 @@ const { actividad: a } = Astro.props;
     object-fit: cover;
     background: var(--roca);
     color: var(--niebla);
+  }
+  .extra {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .ancha {
+      grid-column: 1 / -1;
+    }
+    .ancha .tira {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      grid-template-rows: auto;
+      grid-auto-rows: 0;
+      column-gap: var(--espacio-3);
+      overflow: hidden;
+    }
+    .extra {
+      display: block;
+    }
   }
   .ph svg {
     width: 44px;

@@ -16,6 +16,7 @@ export type ActividadResumen = {
   fecha: string;
   resumen: string;
   portada: Portada | null;
+  miniaturas: Portada[];
   serieId: number | null;
 };
 export type SerieConAnios = {
@@ -27,19 +28,25 @@ export type SerieConAnios = {
 };
 export type FotoInput = { blobUrl: string; thumbUrl: string; ancho: number; alto: number; bytes: number; alt: string };
 
-function efectiva(portadaFotoId: number | null, fs: Foto[]): Portada | null {
-  const f = fs.find((x) => x.id === portadaFotoId) ?? [...fs].sort((a, b) => a.orden - b.orden)[0];
-  return f ? { thumbUrl: f.thumbUrl, alt: f.alt } : null;
+type ConPortada = Actividad & Pick<ActividadResumen, 'portada' | 'miniaturas'>;
+
+function portadaPrimero(portadaFotoId: number | null, fs: Foto[]): Portada[] {
+  return [...fs]
+    .sort((a, b) => Number(b.id === portadaFotoId) - Number(a.id === portadaFotoId) || a.orden - b.orden)
+    .map((f) => ({ thumbUrl: f.thumbUrl, alt: f.alt }));
 }
 
-async function conPortada(db: Db, rows: Actividad[]): Promise<(Actividad & { portada: Portada | null })[]> {
+async function conPortada(db: Db, rows: Actividad[]): Promise<ConPortada[]> {
   if (rows.length === 0) return [];
   const fs = await db.select().from(fotos).where(inArray(fotos.actividadId, rows.map((r) => r.id)));
-  return rows.map((r) => ({ ...r, portada: efectiva(r.portadaFotoId, fs.filter((f) => f.actividadId === r.id)) }));
+  return rows.map((r) => {
+    const miniaturas = portadaPrimero(r.portadaFotoId, fs.filter((f) => f.actividadId === r.id));
+    return { ...r, portada: miniaturas[0] ?? null, miniaturas };
+  });
 }
 
-function resumen(r: Actividad & { portada: Portada | null }): ActividadResumen {
-  return { id: r.id, slug: r.slug, titulo: r.titulo, fecha: r.fecha, resumen: r.resumen, portada: r.portada, serieId: r.serieId };
+function resumen(r: ConPortada): ActividadResumen {
+  return { id: r.id, slug: r.slug, titulo: r.titulo, fecha: r.fecha, resumen: r.resumen, portada: r.portada, miniaturas: r.miniaturas, serieId: r.serieId };
 }
 
 const porFechaDesc = desc(actividades.fecha);
@@ -93,7 +100,7 @@ export async function getActividad(db: Db, id: number): Promise<(Actividad & { f
   const [row] = await db.select().from(actividades).where(eq(actividades.id, id));
   if (!row) return null;
   const fs = await db.select().from(fotos).where(eq(fotos.actividadId, id)).orderBy(asc(fotos.orden));
-  return { ...row, fotos: fs, portada: efectiva(row.portadaFotoId, fs) };
+  return { ...row, fotos: fs, portada: portadaPrimero(row.portadaFotoId, fs)[0] ?? null };
 }
 
 export async function createActividad(db: Db, input: unknown): Promise<Actividad> {
