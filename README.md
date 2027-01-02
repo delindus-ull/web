@@ -133,7 +133,7 @@ Las migraciones están en `drizzle/`. `pnpm db:migrate` las aplica a la base que
 En producción se aplican solas: Vercel ejecuta `vercel-build`, que al desplegar `main` lanza `pnpm db:migrate` después de compilar y antes de publicar. Si la migración falla, el despliegue se cancela y sigue la versión anterior.
 
 - Mientras se publica, la versión anterior sigue funcionando con la base ya migrada. Una migración que borre o renombre columnas necesita dos despliegues: primero el código que deja de usarlas y después la migración.
-- Las vistas previas usan la base de producción y no migran: si una PR añade columnas, las páginas que las usan fallan en su vista previa hasta fusionarla.
+- Las vistas previas no migran su copia de la base: si una PR añade columnas, las páginas que las usan fallan en su vista previa hasta fusionarla.
 
 **No vuelvas a ejecutar `pnpm db:seed` en producción** después de la primera carga. El seed busca los grados por su dirección (`gim`, `gieia`): si se ha borrado un grado o se le ha cambiado la dirección, lo vuelve a crear con el contenido inicial. `pnpm db:migrate` sí se puede repetir.
 
@@ -147,6 +147,14 @@ En producción se aplican solas: Vercel ejecuta `vercel-build`, que al desplegar
    ```zsh
    read -s "DATABASE_URL?Dirección: " && export DATABASE_URL && pnpm db:seed; unset DATABASE_URL
    ```
+
+### Vistas previas
+
+- **Base de datos**: Neon crea una copia de la de producción para cada rama de Git (`preview/<rama>`). Lo que se cambie en ella no llega a la web real.
+- **Fotos**: usan el mismo almacén que producción. Borrar una foto desde una vista previa la borra también de la web real.
+- **Límite**: el plan gratuito de Neon admite 10 ramas, contando la principal. Al llegar, los despliegues fallan antes de compilar con "Resource provisioning failed".
+- **Limpieza**: Neon borra la copia cuando Vercel borra los despliegues de esa rama, no al cerrar la PR. Por eso, en Vercel (Settings, Build and Deployment, Deployment Retention Policy), los plazos de Pre-Production, Errored y Canceled deben estar en 1 día. El de Production no, porque sirve para volver a una versión anterior.
+- **Si aun así se llena**: en Vercel, Storage, Open in Neon, Branches, borra las ramas `preview/` de PR cerradas. Nunca la marcada como Default: es la base de la web real.
 
 ### Caché
 
